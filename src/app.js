@@ -41,7 +41,7 @@ function buildManifest(config, baseUrl) {
 
   return {
     id: 'org.naufal.stremio.dualsub',
-    version: '1.1.2',
+    version: '1.1.3',
     name: 'DualSub-Naufal',
     logo: `${baseUrl}/logo.png`,
     description:
@@ -90,6 +90,18 @@ async function handleSubtitlesRequest(req, res) {
     const baseUrl = getBaseUrl(req);
     const ext = config.format === 'vtt' ? 'vtt' : 'srt';
     const subtitles = [];
+    const dualLangLabel = `${pLang.name}+${sLang.name}`;
+
+    const pushInAllBuckets = (baseId, url) => {
+      // 1. Dedicated dual category (e.g. "Indonesian+English")
+      subtitles.push({ id: `${baseId}-dual`, lang: dualLangLabel, url });
+      // 2. Primary language bucket (e.g. "ind" -> Indonesian)
+      subtitles.push({ id: `${baseId}-${pLang.code2}`, lang: pLang.code3, url });
+      // 3. Secondary language bucket (e.g. "eng" -> English)
+      if (sLang.code3 !== pLang.code3) {
+        subtitles.push({ id: `${baseId}-${sLang.code2}`, lang: sLang.code3, url });
+      }
+    };
 
     // 1. Direct Dual Subtitles (Primary + Secondary both found)
     if (primary.length > 0 && secondary.length > 0) {
@@ -106,11 +118,8 @@ async function handleSubtitlesRequest(req, res) {
             p: compactSource(p),
             s: compactSource(s)
           });
-          subtitles.push({
-            id: `dulsub-${pLang.code2}-${sLang.code2}-${p.provider}-${s.provider}-${count}`,
-            lang: pLang.code3,
-            url: `${baseUrl}/${encodeURIComponent(configToken)}/sub/${payload}.${ext}`
-          });
+          const url = `${baseUrl}/${encodeURIComponent(configToken)}/sub/${payload}.${ext}`;
+          pushInAllBuckets(`dualsub-${pLang.code2}-${sLang.code2}-${p.provider}-${s.provider}-${count}`, url);
         }
         if (count >= 4) break;
       }
@@ -131,11 +140,8 @@ async function handleSubtitlesRequest(req, res) {
           m: 'ai',
           s: compactSource(s)
         });
-        subtitles.push({
-          id: `dulsub-ai-${pLang.code2}-${sLang.code2}-${s.provider}-${idx + 1}`,
-          lang: pLang.code3,
-          url: `${baseUrl}/${encodeURIComponent(configToken)}/sub/${payload}.${ext}`
-        });
+        const url = `${baseUrl}/${encodeURIComponent(configToken)}/sub/${payload}.${ext}`;
+        pushInAllBuckets(`dualsub-ai-${pLang.code2}-${sLang.code2}-${s.provider}-${idx + 1}`, url);
       });
     }
 
