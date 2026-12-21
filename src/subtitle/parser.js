@@ -167,9 +167,9 @@ export function serializeSubtitle(cues, format = 'ass', styleOptions = {}) {
 
   if (format === 'ass') {
     const sizePresets = {
-      small: { p: 46, s: 40, outline: 2.0, marginV: 32 },
-      medium: { p: 56, s: 48, outline: 2.4, marginV: 36 },
-      large: { p: 70, s: 62, outline: 2.8, marginV: 44 }
+      small: { p: 46, s: 40, outline: 2.0, marginV: 54 },
+      medium: { p: 56, s: 48, outline: 2.4, marginV: 62 },
+      large: { p: 70, s: 62, outline: 2.8, marginV: 72 }
     };
     const sz = sizePresets[fontSize] || sizePresets.medium;
 
