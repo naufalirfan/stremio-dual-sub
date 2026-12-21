@@ -53,16 +53,23 @@ export function formatAssTime(ms) {
 }
 
 /**
- * Convert #RRGGBB to ASS &H00BBGGRR& color code.
+ * Convert #RRGGBB to ASS &H00BBGGRR color code (for [V4+ Styles], no trailing &).
  */
-export function hexToAssColor(hex, fallback = '&H00FFFFFF&') {
+export function hexToAssStyleColor(hex, fallback = '&H00FFFFFF') {
   const m = String(hex || '').trim().match(/^#?([0-9a-fA-F]{6})$/);
   if (!m) return fallback;
   const rgb = m[1].toUpperCase();
   const rr = rgb.slice(0, 2);
   const gg = rgb.slice(2, 4);
   const bb = rgb.slice(4, 6);
-  return `&H00${bb}${gg}${rr}&`;
+  return `&H00${bb}${gg}${rr}`;
+}
+
+/**
+ * Convert #RRGGBB to ASS inline override &H00BBGGRR& color code.
+ */
+export function hexToAssColor(hex, fallback = '&H00FFFFFF&') {
+  return `${hexToAssStyleColor(hex, fallback.replace(/&$/, ''))}&`;
 }
 
 export function cleanSubtitleText(raw) {
@@ -158,8 +165,10 @@ export function serializeSubtitle(cues, format = 'ass', styleOptions = {}) {
   } = styleOptions;
 
   if (format === 'ass') {
-    const pAss = hexToAssColor(primaryColor, '&H00FFFFFF&');
-    const sAss = hexToAssColor(secondaryColor, '&H0000D7FF&');
+    const pStyleColor = useColors ? hexToAssStyleColor(primaryColor, '&H00FFFFFF') : '&H00FFFFFF';
+    const sStyleColor = useColors ? hexToAssStyleColor(secondaryColor, '&H0000D7FF') : '&H00FFFFFF';
+    const pInline = `${pStyleColor}&`;
+    const sInline = `${sStyleColor}&`;
 
     const header = [
       '[Script Info]',
@@ -172,31 +181,36 @@ export function serializeSubtitle(cues, format = 'ass', styleOptions = {}) {
       '',
       '[V4+ Styles]',
       'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
-      `Style: Default,Arial,58,${pAss},&H000000FF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,2.6,1.2,2,60,60,55,1`,
+      `Style: Primary,Arial,76,${pStyleColor},&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,3.2,1.5,2,60,60,52,1`,
+      `Style: Secondary,Arial,68,${sStyleColor},&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,3.0,1.5,2,60,60,52,1`,
       '',
       '[Events]',
       'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'
     ];
 
     for (const c of cues) {
-      let body = '';
+      const start = formatAssTime(c.start);
+      const end = formatAssTime(c.end);
+
       if (c.primary !== undefined || c.secondary !== undefined) {
         const pPart = c.primary
-          ? (useColors ? `{\\c${pAss}}${escapeAss(c.primary)}` : escapeAss(c.primary))
+          ? (useColors ? `{\\1c${pInline}\\fs76}${escapeAss(c.primary)}` : `{\\fs76}${escapeAss(c.primary)}`)
           : '';
         const sPart = c.secondary
-          ? (useColors ? `{\\c${sAss}}${escapeAss(c.secondary)}` : escapeAss(c.secondary))
+          ? (useColors ? `{\\1c${sInline}\\fs68}${escapeAss(c.secondary)}` : `{\\fs68}${escapeAss(c.secondary)}`)
           : '';
+
         if (pPart && sPart) {
-          body = primaryPosition === 'top' ? `${pPart}\\N${sPart}` : `${sPart}\\N${pPart}`;
-        } else {
-          body = pPart || sPart;
+          const combined = primaryPosition === 'top' ? `${pPart}\\N${sPart}` : `${sPart}\\N${pPart}`;
+          header.push(`Dialogue: 0,${start},${end},Primary,,0,0,0,,${combined}`);
+        } else if (pPart) {
+          header.push(`Dialogue: 0,${start},${end},Primary,,0,0,0,,${pPart}`);
+        } else if (sPart) {
+          header.push(`Dialogue: 0,${start},${end},Secondary,,0,0,0,,${sPart}`);
         }
       } else {
-        body = escapeAss(c.text);
+        header.push(`Dialogue: 0,${start},${end},Primary,,0,0,0,,${escapeAss(c.text)}`);
       }
-
-      header.push(`Dialogue: 0,${formatAssTime(c.start)},${formatAssTime(c.end)},Default,,0,0,0,,${body}`);
     }
 
     return '\uFEFF' + header.join('\r\n') + '\r\n';

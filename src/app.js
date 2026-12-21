@@ -41,7 +41,7 @@ function buildManifest(config, baseUrl) {
 
   return {
     id: 'org.naufal.stremio.dualsub',
-    version: '1.2.0',
+    version: '1.2.1',
     name: 'DualSub-Naufal',
     logo: `${baseUrl}/logo.png`,
     description:
@@ -114,6 +114,7 @@ async function handleSubtitlesRequest(req, res) {
           if (count >= 4) break;
           count++;
           const payload = encodePayload({
+            v: 2,
             m: 'merge',
             p: compactSource(p),
             s: compactSource(s)
@@ -137,6 +138,7 @@ async function handleSubtitlesRequest(req, res) {
       const topSources = secondary.slice(0, 2);
       topSources.forEach((s, idx) => {
         const payload = encodePayload({
+          v: 2,
           m: 'ai',
           s: compactSource(s)
         });
