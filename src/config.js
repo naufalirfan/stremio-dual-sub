@@ -4,7 +4,7 @@ import { getLanguage } from './languages.js';
 export const DEFAULT_CONFIG = {
   primaryLang: process.env.DEFAULT_PRIMARY_LANG || 'id',
   secondaryLang: process.env.DEFAULT_SECONDARY_LANG || 'en',
-  format: process.env.DEFAULT_FORMAT || 'srt', // 'srt' (Android/TV universal) | 'vtt'
+  format: process.env.DEFAULT_FORMAT || 'ass', // 'ass' (true 2 colors on Desktop/Android/TV) | 'vtt' | 'srt'
   primaryPosition: 'bottom', // 'bottom' | 'top'
   useColors: true,
   primaryColor: '#FFFFFF',
@@ -116,7 +116,7 @@ export function decodeConfig(encoded) {
 
   merged.primaryLang = getLanguage(merged.primaryLang).code2;
   merged.secondaryLang = getLanguage(merged.secondaryLang).code2;
-  merged.format = merged.format === 'vtt' ? 'vtt' : 'srt';
+  merged.format = ['ass', 'vtt', 'srt'].includes(merged.format) ? merged.format : 'ass';
   merged.primaryPosition = merged.primaryPosition === 'top' ? 'top' : 'bottom';
   merged.useColors = merged.useColors !== false && merged.useColors !== 'false';
   merged.useOsV3Fallback = merged.useOsV3Fallback !== false && merged.useOsV3Fallback !== 'false';

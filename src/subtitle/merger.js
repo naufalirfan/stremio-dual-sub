@@ -1,6 +1,7 @@
 /**
- * Dual Subtitle Merger (Time-aligned sweep-line + 1:1 Gemini pairing)
- * Compatible with Stremio Android, Android TV, Desktop, and Web.
+ * Dual Subtitle Merger (Time-aligned sweep-line + 1:1 AI pairing)
+ * Preserves structured { primary, secondary } fields so ASS, WebVTT, and SRT serializers
+ * render true dual colors natively on Stremio Desktop, Android, Android TV, and Web.
  */
 
 function escapeMinimal(text) {
@@ -13,7 +14,6 @@ function styleLine(text, color, useColors) {
   if (!text) return '';
   const safe = escapeMinimal(text);
   if (!useColors || !color) return safe;
-  // Standard <font color="#RRGGBB"> is supported by ExoPlayer (Android), libVLC, and Stremio Desktop/Web
   return `<font color="${color}">${safe}</font>`;
 }
 
@@ -36,10 +36,6 @@ export function formatDualBlock(primaryText, secondaryText, options = {}) {
   return pStyled || sStyled;
 }
 
-/**
- * Sweep-line interval merger for two independent subtitle tracks.
- * Guarantees neither subtitle is dropped even when timestamps differ slightly.
- */
 export function mergeDualSubtitles(primaryCues, secondaryCues, options = {}) {
   const minSegmentMs = options.minSegmentMs ?? 80;
   const points = new Set();
@@ -91,28 +87,33 @@ export function mergeDualSubtitles(primaryCues, secondaryCues, options = {}) {
     const combined = formatDualBlock(pText, sText, options);
 
     const prev = merged[merged.length - 1];
-    if (prev && prev.text === combined && Math.abs(segStart - prev.end) <= 120) {
+    if (prev && prev.primary === pText && prev.secondary === sText && Math.abs(segStart - prev.end) <= 120) {
       prev.end = segEnd;
     } else {
-      merged.push({ start: segStart, end: segEnd, text: combined });
+      merged.push({
+        start: segStart,
+        end: segEnd,
+        primary: pText,
+        secondary: sText,
+        text: combined
+      });
     }
   }
 
   return merged;
 }
 
-/**
- * Exact 1:1 pairing when primary language is translated from secondary cues via Gemini AI.
- */
 export function pairTranslatedSubtitles(sourceCues, translatedTexts, options = {}) {
   const result = [];
   for (let i = 0; i < sourceCues.length; i++) {
     const cue = sourceCues[i];
-    const translated = (translatedTexts[i] || '').trim();
-    const text = formatDualBlock(translated || cue.text, cue.text, options);
+    const translated = (translatedTexts[i] || '').trim() || cue.text;
+    const text = formatDualBlock(translated, cue.text, options);
     result.push({
       start: cue.start,
       end: cue.end,
+      primary: translated,
+      secondary: cue.text,
       text
     });
   }

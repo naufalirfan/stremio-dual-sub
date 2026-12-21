@@ -43,8 +43,24 @@ test('mergeDualSubtitles aligns overlapping primary and secondary cues', () => {
 
   const srtOut = serializeSubtitle(merged, 'srt');
   assert.ok(srtOut.startsWith('\uFEFF1\r\n'));
-  const vttOut = serializeSubtitle(merged, 'vtt');
+  const vttOut = serializeSubtitle(merged, 'vtt', {
+    primaryPosition: 'bottom',
+    useColors: true,
+    primaryColor: '#FFFFFF',
+    secondaryColor: '#FFD700'
+  });
   assert.ok(vttOut.startsWith('WEBVTT\n'));
+  assert.match(vttOut, /::cue\(\.s\) \{ color: #FFD700; \}/);
+  assert.match(vttOut, /<c\.s>Hello world<\/c>/);
+
+  const assOut = serializeSubtitle(merged, 'ass', {
+    primaryPosition: 'bottom',
+    useColors: true,
+    primaryColor: '#FFFFFF',
+    secondaryColor: '#FFD700'
+  });
+  assert.match(assOut, /\[Script Info\]/);
+  assert.match(assOut, /\{\\c&H0000D7FF&\}Hello world\\N\{\\c&H00FFFFFF&\}Halo dunia/);
 });
 
 test('pairTranslatedSubtitles preserves exact 1:1 timestamps', () => {

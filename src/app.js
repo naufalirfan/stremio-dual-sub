@@ -41,7 +41,7 @@ function buildManifest(config, baseUrl) {
 
   return {
     id: 'org.naufal.stremio.dualsub',
-    version: '1.1.3',
+    version: '1.2.0',
     name: 'DualSub-Naufal',
     logo: `${baseUrl}/logo.png`,
     description:
@@ -88,7 +88,7 @@ async function handleSubtitlesRequest(req, res) {
     const pLang = getLanguage(config.primaryLang);
     const sLang = getLanguage(config.secondaryLang);
     const baseUrl = getBaseUrl(req);
-    const ext = config.format === 'vtt' ? 'vtt' : 'srt';
+    const ext = ['ass', 'vtt', 'srt'].includes(config.format) ? config.format : 'ass';
     const subtitles = [];
     const dualLangLabel = `${pLang.name}+${sLang.name}`;
 
@@ -158,15 +158,18 @@ async function handleSubtitleFileRequest(req, res) {
     const configToken = req.params.config || 'default';
     const config = decodeConfig(configToken);
     const payloadToken = req.params.payload;
-    const ext = req.params.ext === 'vtt' ? 'vtt' : 'srt';
+    const ext = ['ass', 'vtt', 'srt'].includes(req.params.ext) ? req.params.ext : 'ass';
+    const contentType =
+      ext === 'ass'
+        ? 'text/x-ssa; charset=utf-8'
+        : ext === 'vtt'
+          ? 'text/vtt; charset=utf-8'
+          : 'application/x-subrip; charset=utf-8';
 
     const cacheKey = `sub:${configToken.slice(0, 24)}:${payloadToken}:${ext}`;
     const cached = subtitleCache.get(cacheKey);
     if (cached) {
-      res.setHeader(
-        'Content-Type',
-        ext === 'vtt' ? 'text/vtt; charset=utf-8' : 'application/x-subrip; charset=utf-8'
-      );
+      res.setHeader('Content-Type', contentType);
       res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800');
       return res.send(cached);
     }
@@ -203,13 +206,10 @@ async function handleSubtitleFileRequest(req, res) {
       return res.status(400).send('Invalid subtitle payload mode');
     }
 
-    const output = serializeSubtitle(finalCues, ext);
+    const output = serializeSubtitle(finalCues, ext, styleOptions);
     subtitleCache.set(cacheKey, output, 60 * 60 * 1000);
 
-    res.setHeader(
-      'Content-Type',
-      ext === 'vtt' ? 'text/vtt; charset=utf-8' : 'application/x-subrip; charset=utf-8'
-    );
+    res.setHeader('Content-Type', contentType);
     res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800');
     return res.send(output);
   } catch (err) {

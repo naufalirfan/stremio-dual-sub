@@ -500,8 +500,9 @@
         <div>
           <label for="format" data-i18n="lblFormat">Format Output Subtitle</label>
           <select id="format">
-            <option value="srt" data-i18n="optSrt">SRT — Paling Kompatibel (Android / TV / Desktop)</option>
-            <option value="vtt" data-i18n="optVtt">WebVTT — Cocok untuk Stremio Web</option>
+            <option value="ass">ASS — 2 Warna Pasti Tampil (Desktop / Android / TV — Rekomendasi)</option>
+            <option value="vtt" data-i18n="optVtt">WebVTT — 2 Warna untuk Stremio Web</option>
+            <option value="srt" data-i18n="optSrt">SRT — Universal (Fallback TV lama)</option>
           </select>
         </div>
         <div>
@@ -1411,7 +1412,7 @@
       const cfg = {
         primaryLang: els.primaryLang.value || 'id',
         secondaryLang: els.secondaryLang.value || 'en',
-        format: els.format.value || 'srt',
+        format: els.format.value || 'ass',
         primaryPosition: els.primaryPosition.value || 'bottom',
         useColors: els.useColors.checked,
         primaryColor: els.primaryColorHex.value.trim() || '#FFFFFF',
