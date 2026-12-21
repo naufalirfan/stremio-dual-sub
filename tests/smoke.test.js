@@ -132,7 +132,8 @@ test('Express HTTP routes respond properly (DulSub- Naufal manifest, configure, 
     assert.equal(htmlRes.status, 200);
     const html = await htmlRes.text();
     assert.match(html, /DulSub- Naufal/);
-    assert.match(html, /Cek Semua API Sekaligus/);
+    assert.match(html, /uiLangSelect/);
+    assert.match(html, /ownerLoginForm/);
 
     const testRes = await fetch(`${base}/api/test-providers`, {
       method: 'POST',

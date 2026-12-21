@@ -4,7 +4,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { subtitleCache } from './cache.js';
-import { decodeConfig, encodePayload, decodePayload, verifyOwnerKey } from './config.js';
+import {
+  decodeConfig,
+  encodePayload,
+  decodePayload,
+  verifyOwnerKey,
+  verifyOwnerCredentials,
+  createOwnerToken
+} from './config.js';
 import { LANGUAGES, getLanguage } from './languages.js';
 import { searchAllProviders, fetchSubtitleText } from './providers/index.js';
 import { testOpenSubtitlesCom } from './providers/opensubtitles.js';
@@ -217,6 +224,21 @@ export function createApp() {
 
   app.get(['/', '/configure', '/:config/configure'], (req, res) => {
     res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
+  });
+
+  app.post('/api/owner-login', (req, res) => {
+    const { username, password } = req.body || {};
+    if (!process.env.OWNER_SECRET && !process.env.OWNER_PASSWORD) {
+      return res.status(400).json({ ok: false, message: 'Owner login belum dikonfigurasi di server.' });
+    }
+    if (!verifyOwnerCredentials(username, password)) {
+      return res.status(401).json({ ok: false, message: 'Username atau password salah.' });
+    }
+    return res.json({
+      ok: true,
+      ownerToken: createOwnerToken(),
+      username: process.env.OWNER_USERNAME || 'naufalfaster'
+    });
   });
 
   app.get('/api/defaults', (req, res) => {

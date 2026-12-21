@@ -30,7 +30,104 @@
     .container {
       max-width: 940px;
       margin: 0 auto;
-      padding: 24px 16px 64px;
+      padding: 20px 16px 64px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .owner-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .owner-pill:hover {
+      border-color: var(--accent);
+      background: var(--surface-2);
+    }
+    .owner-pill.logged-in {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.12);
+      color: #bbf7d0;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 12, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 {
+      margin: 0;
+      font-size: 17px;
+    }
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 20px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .modal-close:hover { color: var(--text); }
+    .modal-field { margin-bottom: 12px; }
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .lang-switcher select {
+      width: auto;
+      padding: 2px 6px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-switcher select option {
+      background: var(--surface-2);
+      color: var(--text);
     }
 
     header {
@@ -347,6 +444,27 @@
 </head>
 <body>
   <div class="container">
+    <div class="topbar">
+      <button type="button" class="owner-pill" id="btnOwnerModal">
+        <span aria-hidden="true">🔐</span>
+        <span id="ownerBtnText" data-i18n="btnOwnerLogin">Login Owner</span>
+      </button>
+      <div class="lang-switcher" title="Website Language">
+        <span aria-hidden="true">🌐</span>
+        <select id="uiLangSelect" aria-label="Website Language">
+          <option value="id">Indonesia</option>
+          <option value="en">English</option>
+          <option value="ms">Melayu</option>
+          <option value="es">Español</option>
+          <option value="fr">Français</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="zh">中文</option>
+          <option value="ar">العربية</option>
+        </select>
+      </div>
+    </div>
+
     <header>
       <div class="badge-row">
         <span class="pill">Stremio Android &amp; TV Ready</span>
@@ -354,7 +472,7 @@
         <span class="pill">Gemini AI + Groq AI Fallback</span>
       </div>
       <h1>DulSub- Naufal</h1>
-      <p>
+      <p data-i18n="heroDesc">
         Dual Subtitle untuk Stremio (Android, Android TV, Desktop &amp; Web).
         Otomatis menerjemahkan dengan Gemini AI / Groq AI jika subtitle bahasa utama belum tersedia.
       </p>
@@ -364,53 +482,53 @@
     <section class="card">
       <div class="card-header">
         <div>
-          <h2>1. Bahasa &amp; Tampilan Dual Subtitle</h2>
-          <p class="card-sub">Format SRT + tag warna standar didukung penuh oleh ExoPlayer / libVLC di Stremio Android.</p>
+          <h2 data-i18n="sec1Title">1. Bahasa &amp; Tampilan Dual Subtitle</h2>
+          <p class="card-sub" data-i18n="sec1Sub">Format SRT + tag warna standar didukung penuh oleh ExoPlayer / libVLC di Stremio Android.</p>
         </div>
       </div>
 
       <div class="grid">
         <div>
-          <label for="primaryLang">Bahasa Utama (Target)</label>
+          <label for="primaryLang" data-i18n="lblPrimaryLang">Bahasa Utama (Target)</label>
           <select id="primaryLang"></select>
         </div>
         <div>
-          <label for="secondaryLang">Bahasa Kedua (Pendamping / Sumber AI)</label>
+          <label for="secondaryLang" data-i18n="lblSecondaryLang">Bahasa Kedua (Pendamping / Sumber AI)</label>
           <select id="secondaryLang"></select>
         </div>
         <div>
-          <label for="format">Format Output Subtitle</label>
+          <label for="format" data-i18n="lblFormat">Format Output Subtitle</label>
           <select id="format">
-            <option value="srt">SRT — Paling Kompatibel (Android / TV / Desktop)</option>
-            <option value="vtt">WebVTT — Cocok untuk Stremio Web</option>
+            <option value="srt" data-i18n="optSrt">SRT — Paling Kompatibel (Android / TV / Desktop)</option>
+            <option value="vtt" data-i18n="optVtt">WebVTT — Cocok untuk Stremio Web</option>
           </select>
         </div>
         <div>
-          <label for="primaryPosition">Posisi Bahasa Utama</label>
+          <label for="primaryPosition" data-i18n="lblPosition">Posisi Bahasa Utama</label>
           <select id="primaryPosition">
-            <option value="bottom">Bahasa Utama di Bawah (Direkomendasikan)</option>
-            <option value="top">Bahasa Utama di Atas</option>
+            <option value="bottom" data-i18n="optBottom">Bahasa Utama di Bawah (Direkomendasikan)</option>
+            <option value="top" data-i18n="optTop">Bahasa Utama di Atas</option>
           </select>
         </div>
       </div>
 
       <div class="grid" style="margin-top: 14px;">
         <div>
-          <label>Warna Teks</label>
+          <label data-i18n="lblColors">Warna Teks</label>
           <label class="toggle-row">
             <input type="checkbox" id="useColors" checked />
-            <span>Bedakan warna baris (HTML &lt;font color&gt;)</span>
+            <span data-i18n="chkColors">Bedakan warna baris (HTML &lt;font color&gt;)</span>
           </label>
         </div>
         <div>
-          <label for="primaryColor">Warna Bahasa Utama</label>
+          <label for="primaryColor" data-i18n="lblPrimaryColor">Warna Bahasa Utama</label>
           <div class="color-row">
             <input type="color" id="primaryColor" value="#ffffff" />
             <input type="text" id="primaryColorHex" value="#FFFFFF" />
           </div>
         </div>
         <div>
-          <label for="secondaryColor">Warna Bahasa Kedua</label>
+          <label for="secondaryColor" data-i18n="lblSecondaryColor">Warna Bahasa Kedua</label>
           <div class="color-row">
             <input type="color" id="secondaryColor" value="#ffd700" />
             <input type="text" id="secondaryColorHex" value="#FFD700" />
@@ -419,7 +537,7 @@
       </div>
 
       <div class="preview-screen">
-        <span class="preview-tag">Pratinjau Tampilan di Stremio Android / TV</span>
+        <span class="preview-tag" data-i18n="previewTag">Pratinjau Tampilan di Stremio Android / TV</span>
         <div class="preview-lines" id="previewLines"></div>
       </div>
     </section>
@@ -428,30 +546,12 @@
     <section class="card">
       <div class="card-header">
         <div>
-          <h2>2. Penyedia Subtitle, AI Translator &amp; Cek API</h2>
-          <p class="card-sub" id="visitorNotice">Pengunjung wajib mengisi API Key sendiri di bawah. Khusus Owner, masukkan Kode Owner agar otomatis memakai API Key server.</p>
+          <h2 data-i18n="sec2Title">2. Penyedia Subtitle, AI Translator &amp; Cek API</h2>
+          <p class="card-sub" id="visitorNotice">Pengunjung wajib mengisi API Key sendiri di bawah. Owner dapat login di pojok kanan atas untuk memakai API Key server.</p>
         </div>
-        <button class="btn btn-primary btn-sm" id="btnTestAll" type="button">
+        <button class="btn btn-primary btn-sm" id="btnTestAll" type="button" data-i18n="btnTestAll">
           Cek Semua API Sekaligus
         </button>
-      </div>
-
-      <!-- Owner Access Bar -->
-      <div class="provider-box" style="border-color: rgba(123, 92, 255, 0.4); background: rgba(123, 92, 255, 0.06);">
-        <div class="provider-top" style="margin-bottom: 8px;">
-          <div class="provider-title">
-            <span>Akses Owner (Naufal)</span>
-            <span class="env-tag" id="ownerActiveBadge">Mode Owner Aktif — API Key Server Siap Dipakai</span>
-          </div>
-          <button class="btn btn-secondary btn-sm" id="btnVerifyOwner" type="button">Aktifkan Mode Owner</button>
-        </div>
-        <div class="grid-2">
-          <div>
-            <label for="ownerKey">Kode Owner (Kosongkan jika Anda pengunjung)</label>
-            <input type="password" id="ownerKey" placeholder="Masukkan kode owner atau buka lewat link bookmark owner" autocomplete="off" />
-          </div>
-        </div>
-        <div class="status-box" id="status-owner"></div>
       </div>
 
       <!-- SubDL -->
@@ -459,14 +559,14 @@
         <div class="provider-top">
           <div class="provider-title">
             <span>SubDL API</span>
-            <span class="env-tag" id="envSubdl">Env Server Aktif</span>
+            <span class="env-tag" id="envSubdl" data-i18n="envActive">Env Server Aktif</span>
           </div>
-          <button class="btn btn-secondary btn-sm" type="button" data-test="subdl">Cek API</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-test="subdl" data-i18n="btnTest">Cek API</button>
         </div>
         <div class="grid-2">
           <div>
             <label for="subdlApiKey">SubDL API Key</label>
-            <input type="password" id="subdlApiKey" placeholder="Kosongkan untuk memakai key server" autocomplete="off" />
+            <input type="password" id="subdlApiKey" data-i18n-placeholder="phApiKey" placeholder="Masukkan API Key Anda (kosongkan jika mode Owner)" autocomplete="off" />
           </div>
         </div>
         <div class="status-box" id="status-subdl"></div>
@@ -477,14 +577,14 @@
         <div class="provider-top">
           <div class="provider-title">
             <span>Wyzie Subs API</span>
-            <span class="env-tag" id="envWyzie">Env Server Aktif</span>
+            <span class="env-tag" id="envWyzie" data-i18n="envActive">Env Server Aktif</span>
           </div>
-          <button class="btn btn-secondary btn-sm" type="button" data-test="wyzie">Cek API</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-test="wyzie" data-i18n="btnTest">Cek API</button>
         </div>
         <div class="grid-2">
           <div>
             <label for="wyzieApiKey">Wyzie API Key</label>
-            <input type="password" id="wyzieApiKey" placeholder="Kosongkan untuk memakai key server" autocomplete="off" />
+            <input type="password" id="wyzieApiKey" data-i18n-placeholder="phApiKey" placeholder="Masukkan API Key Anda (kosongkan jika mode Owner)" autocomplete="off" />
           </div>
         </div>
         <div class="status-box" id="status-wyzie"></div>
@@ -495,14 +595,14 @@
         <div class="provider-top">
           <div class="provider-title">
             <span>SubSource API v1</span>
-            <span class="env-tag" id="envSubsource">Env Server Aktif</span>
+            <span class="env-tag" id="envSubsource" data-i18n="envActive">Env Server Aktif</span>
           </div>
-          <button class="btn btn-secondary btn-sm" type="button" data-test="subsource">Cek API</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-test="subsource" data-i18n="btnTest">Cek API</button>
         </div>
         <div class="grid-2">
           <div>
             <label for="subsourceApiKey">SubSource API Key</label>
-            <input type="password" id="subsourceApiKey" placeholder="Kosongkan untuk memakai key server" autocomplete="off" />
+            <input type="password" id="subsourceApiKey" data-i18n-placeholder="phApiKey" placeholder="Masukkan API Key Anda (kosongkan jika mode Owner)" autocomplete="off" />
           </div>
         </div>
         <div class="status-box" id="status-subsource"></div>
@@ -513,22 +613,22 @@
         <div class="provider-top">
           <div class="provider-title">
             <span>OpenSubtitles.com REST API v1</span>
-            <span class="env-tag" id="envOs">Env Server Aktif</span>
+            <span class="env-tag" id="envOs" data-i18n="envActive">Env Server Aktif</span>
           </div>
-          <button class="btn btn-secondary btn-sm" type="button" data-test="opensubtitles">Cek API</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-test="opensubtitles" data-i18n="btnTest">Cek API</button>
         </div>
         <div class="grid">
           <div>
             <label for="osApiKey">API Key</label>
-            <input type="password" id="osApiKey" placeholder="Opsional (butuh API key OpenSubtitles.com)" autocomplete="off" />
+            <input type="password" id="osApiKey" data-i18n-placeholder="phApiKey" placeholder="Masukkan API Key Anda (opsional)" autocomplete="off" />
           </div>
           <div>
-            <label for="osUsername">Username (Opsional)</label>
-            <input type="text" id="osUsername" placeholder="Kosongkan jika sudah di env" autocomplete="off" />
+            <label for="osUsername">Username (Optional)</label>
+            <input type="text" id="osUsername" autocomplete="off" />
           </div>
           <div>
-            <label for="osPassword">Password (Opsional)</label>
-            <input type="password" id="osPassword" placeholder="Kosongkan jika sudah di env" autocomplete="off" />
+            <label for="osPassword">Password (Optional)</label>
+            <input type="password" id="osPassword" autocomplete="off" />
           </div>
         </div>
         <div class="status-box" id="status-opensubtitles"></div>
@@ -538,13 +638,13 @@
       <div class="provider-box">
         <div class="provider-top">
           <div class="provider-title">
-            <span>OpenSubtitles v3 (Gratis / Fallback Tanpa Key)</span>
+            <span data-i18n="osv3Title">OpenSubtitles v3 (Gratis / Fallback Tanpa Key)</span>
           </div>
-          <button class="btn btn-secondary btn-sm" type="button" data-test="osv3">Cek Koneksi</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-test="osv3" data-i18n="btnCheckConn">Cek Koneksi</button>
         </div>
         <label class="toggle-row">
           <input type="checkbox" id="useOsV3Fallback" checked />
-          <span>Aktifkan fallback OpenSubtitles v3 gratis</span>
+          <span data-i18n="chkOsv3">Aktifkan fallback OpenSubtitles v3 gratis</span>
         </label>
         <div class="status-box" id="status-osv3"></div>
       </div>
@@ -553,24 +653,24 @@
       <div class="provider-box">
         <div class="provider-top">
           <div class="provider-title">
-            <span>Pengaturan Terjemahan AI (Auto-Fallback)</span>
+            <span data-i18n="aiSettingsTitle">Pengaturan Terjemahan AI (Auto-Fallback)</span>
           </div>
         </div>
         <div class="grid-2">
           <div>
-            <label for="geminiMode">Mode Terjemahan AI</label>
+            <label for="geminiMode" data-i18n="lblAiMode">Mode Terjemahan AI</label>
             <select id="geminiMode">
-              <option value="fallback">Otomatis jika sub bahasa utama tidak ada</option>
-              <option value="always">Selalu tawarkan opsi AI di daftar subtitle</option>
-              <option value="off">Nonaktifkan terjemahan AI</option>
+              <option value="fallback" data-i18n="optAiFallback">Otomatis jika sub bahasa utama tidak ada</option>
+              <option value="always" data-i18n="optAiAlways">Selalu tawarkan opsi AI di daftar subtitle</option>
+              <option value="off" data-i18n="optAiOff">Nonaktifkan terjemahan AI</option>
             </select>
           </div>
           <div>
-            <label for="aiProvider">Prioritas Mesin AI</label>
+            <label for="aiProvider" data-i18n="lblAiProvider">Prioritas Mesin AI</label>
             <select id="aiProvider">
-              <option value="auto">Auto (Gemini AI → otomatis fallback Groq AI)</option>
-              <option value="groq">Utamakan Groq AI (Super Cepat)</option>
-              <option value="gemini">Utamakan Gemini AI saja</option>
+              <option value="auto" data-i18n="optAiAuto">Auto (Gemini AI → otomatis fallback Groq AI)</option>
+              <option value="groq" data-i18n="optAiGroq">Utamakan Groq AI (Super Cepat)</option>
+              <option value="gemini" data-i18n="optAiGemini">Utamakan Gemini AI saja</option>
             </select>
           </div>
         </div>
@@ -581,19 +681,19 @@
         <div class="provider-top">
           <div class="provider-title">
             <span>Google Gemini AI</span>
-            <span class="env-tag" id="envGemini">Env Server Aktif</span>
+            <span class="env-tag" id="envGemini" data-i18n="envActive">Env Server Aktif</span>
           </div>
-          <button class="btn btn-secondary btn-sm" type="button" data-test="gemini">Cek API</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-test="gemini" data-i18n="btnTest">Cek API</button>
         </div>
         <div class="grid-2">
           <div>
             <label for="geminiApiKey">Gemini API Key</label>
-            <input type="password" id="geminiApiKey" placeholder="Kosongkan untuk memakai key server" autocomplete="off" />
+            <input type="password" id="geminiApiKey" data-i18n-placeholder="phApiKey" placeholder="Masukkan API Key Anda (kosongkan jika mode Owner)" autocomplete="off" />
           </div>
           <div>
-            <label for="geminiModel">Model Gemini</label>
+            <label for="geminiModel">Gemini Model</label>
             <select id="geminiModel">
-              <option value="gemini-flash-latest">gemini-flash-latest (Rekomendasi)</option>
+              <option value="gemini-flash-latest">gemini-flash-latest</option>
               <option value="gemma-4-26b-a4b-it">gemma-4-26b-a4b-it</option>
               <option value="gemma-4-31b-it">gemma-4-31b-it</option>
               <option value="gemini-2.5-flash">gemini-2.5-flash</option>
@@ -607,22 +707,22 @@
       <div class="provider-box" style="margin-bottom: 0;">
         <div class="provider-top">
           <div class="provider-title">
-            <span>Groq AI (Fallback Cepat)</span>
-            <span class="env-tag" id="envGroq">Env Server Aktif</span>
+            <span>Groq AI</span>
+            <span class="env-tag" id="envGroq" data-i18n="envActive">Env Server Aktif</span>
           </div>
-          <button class="btn btn-secondary btn-sm" type="button" data-test="groq">Cek API</button>
+          <button class="btn btn-secondary btn-sm" type="button" data-test="groq" data-i18n="btnTest">Cek API</button>
         </div>
         <div class="grid-2">
           <div>
             <label for="groqApiKey">Groq API Key (gsk_...)</label>
-            <input type="password" id="groqApiKey" placeholder="Kosongkan untuk memakai key server" autocomplete="off" />
+            <input type="password" id="groqApiKey" data-i18n-placeholder="phApiKey" placeholder="Masukkan API Key Anda (kosongkan jika mode Owner)" autocomplete="off" />
           </div>
           <div>
-            <label for="groqModel">Model Groq</label>
+            <label for="groqModel">Groq Model</label>
             <select id="groqModel">
-              <option value="openai/gpt-oss-20b">openai/gpt-oss-20b (Cepat — Rekomendasi)</option>
-              <option value="openai/gpt-oss-120b">openai/gpt-oss-120b (Akurasi Tinggi)</option>
-              <option value="qwen/qwen3.8-27b">qwen/qwen3.8-27b (Multibahasa Kuat)</option>
+              <option value="openai/gpt-oss-20b">openai/gpt-oss-20b</option>
+              <option value="openai/gpt-oss-120b">openai/gpt-oss-120b</option>
+              <option value="qwen/qwen3.8-27b">qwen/qwen3.8-27b</option>
             </select>
           </div>
         </div>
@@ -634,15 +734,15 @@
     <section class="card">
       <div class="card-header">
         <div>
-          <h2>3. Install di Stremio (Android / TV / Desktop)</h2>
-          <p class="card-sub">Konfigurasi disandikan di URL manifest (stateless &amp; siap pakai di Vercel).</p>
+          <h2 data-i18n="sec3Title">3. Install di Stremio (Android / TV / Desktop)</h2>
+          <p class="card-sub" data-i18n="sec3Sub">Konfigurasi disandikan di URL manifest (stateless &amp; siap pakai di Vercel).</p>
         </div>
       </div>
 
       <div class="install-actions">
-        <a class="btn btn-primary" id="btnInstallApp" href="#">Install di Aplikasi Stremio</a>
-        <a class="btn btn-secondary" id="btnInstallWeb" href="#" target="_blank" rel="noopener">Install di Stremio Web</a>
-        <button class="btn btn-secondary" id="btnCopyUrl" type="button">Salin Manifest URL</button>
+        <a class="btn btn-primary" id="btnInstallApp" href="#" data-i18n="btnInstallApp">Install di Aplikasi Stremio</a>
+        <a class="btn btn-secondary" id="btnInstallWeb" href="#" target="_blank" rel="noopener" data-i18n="btnInstallWeb">Install di Stremio Web</a>
+        <button class="btn btn-secondary" id="btnCopyUrl" type="button" data-i18n="btnCopyUrl">Salin Manifest URL</button>
       </div>
 
       <div class="manifest-box">
@@ -650,17 +750,558 @@
       </div>
 
       <ol class="steps">
-        <li><strong>Stremio Android (HP):</strong> Klik <em>Salin Manifest URL</em> → buka Stremio Android → tab <em>Addons</em> → tombol <em>+ Add addon</em> → tempel URL → <em>Install</em>.</li>
-        <li><strong>Stremio Android TV:</strong> Install lewat Stremio Android HP atau Stremio Web menggunakan akun Stremio yang sama; addon otomatis tersinkron ke TV.</li>
-        <li><strong>Saat Menonton:</strong> Buka menu Subtitle (ikon CC) → pilih bahasa utama (misal <em>Indonesian</em>) → pilih track <em>DulSub- Naufal</em>.</li>
+        <li data-i18n-html="step1"><strong>Stremio Android (HP):</strong> Klik <em>Salin Manifest URL</em> → buka Stremio Android → tab <em>Addons</em> → tombol <em>+ Add addon</em> → tempel URL → <em>Install</em>.</li>
+        <li data-i18n-html="step2"><strong>Stremio Android TV:</strong> Install lewat Stremio Android HP atau Stremio Web menggunakan akun Stremio yang sama; addon otomatis tersinkron ke TV.</li>
+        <li data-i18n-html="step3"><strong>Saat Menonton:</strong> Buka menu Subtitle (ikon CC) → pilih bahasa utama (misal <em>Indonesian</em>) → pilih track <em>DulSub- Naufal</em>.</li>
       </ol>
     </section>
+  </div>
+
+  <!-- Owner Login Modal -->
+  <div class="modal-backdrop" id="loginModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 data-i18n="modalTitle">Login Owner</h3>
+        <button type="button" class="modal-close" id="btnCloseModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="ownerLoginForm">
+        <div class="modal-field">
+          <label for="loginUsername" data-i18n="lblUsername">Username</label>
+          <input type="text" id="loginUsername" required autocomplete="username" />
+        </div>
+        <div class="modal-field">
+          <label for="loginPassword" data-i18n="lblPassword">Password</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password" />
+        </div>
+        <div class="status-box" id="status-login" style="margin-bottom: 12px;"></div>
+        <div style="display: flex; gap: 8px; justify-content: flex-end;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnCancelModal" data-i18n="btnCancel">Batal</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="btnSubmitLogin" data-i18n="btnSignIn">Masuk</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
+    const I18N = {
+      id: {
+        btnOwnerLogin: 'Login Owner',
+        ownerLoggedIn: 'Owner Aktif (Logout)',
+        modalTitle: 'Login Owner',
+        lblUsername: 'Username',
+        lblPassword: 'Password',
+        btnCancel: 'Batal',
+        btnSignIn: 'Masuk',
+        heroDesc: 'Dual Subtitle untuk Stremio (Android, Android TV, Desktop & Web). Otomatis menerjemahkan dengan Gemini AI / Groq AI jika subtitle bahasa utama belum tersedia.',
+        sec1Title: '1. Bahasa & Tampilan Dual Subtitle',
+        sec1Sub: 'Format SRT + tag warna standar didukung penuh oleh ExoPlayer / libVLC di Stremio Android.',
+        lblPrimaryLang: 'Bahasa Utama (Target)',
+        lblSecondaryLang: 'Bahasa Kedua (Pendamping / Sumber AI)',
+        lblFormat: 'Format Output Subtitle',
+        optSrt: 'SRT — Paling Kompatibel (Android / TV / Desktop)',
+        optVtt: 'WebVTT — Cocok untuk Stremio Web',
+        lblPosition: 'Posisi Bahasa Utama',
+        optBottom: 'Bahasa Utama di Bawah (Direkomendasikan)',
+        optTop: 'Bahasa Utama di Atas',
+        lblColors: 'Warna Teks',
+        chkColors: 'Bedakan warna baris (HTML <font color>)',
+        lblPrimaryColor: 'Warna Bahasa Utama',
+        lblSecondaryColor: 'Warna Bahasa Kedua',
+        previewTag: 'Pratinjau Tampilan di Stremio Android / TV',
+        sec2Title: '2. Penyedia Subtitle, AI Translator & Cek API',
+        btnTestAll: 'Cek Semua API Sekaligus',
+        envActive: 'Env Server Aktif',
+        btnTest: 'Cek API',
+        btnCheckConn: 'Cek Koneksi',
+        phApiKey: 'Masukkan API Key Anda (kosongkan jika sudah Login Owner)',
+        osv3Title: 'OpenSubtitles v3 (Gratis / Fallback Tanpa Key)',
+        chkOsv3: 'Aktifkan fallback OpenSubtitles v3 gratis',
+        aiSettingsTitle: 'Pengaturan Terjemahan AI (Auto-Fallback)',
+        lblAiMode: 'Mode Terjemahan AI',
+        optAiFallback: 'Otomatis jika sub bahasa utama tidak ada',
+        optAiAlways: 'Selalu tawarkan opsi AI di daftar subtitle',
+        optAiOff: 'Nonaktifkan terjemahan AI',
+        lblAiProvider: 'Prioritas Mesin AI',
+        optAiAuto: 'Auto (Gemini AI → otomatis fallback Groq AI)',
+        optAiGroq: 'Utamakan Groq AI (Super Cepat)',
+        optAiGemini: 'Utamakan Gemini AI saja',
+        sec3Title: '3. Install di Stremio (Android / TV / Desktop)',
+        sec3Sub: 'Konfigurasi disandikan di URL manifest (stateless & siap pakai di Vercel).',
+        btnInstallApp: 'Install di Aplikasi Stremio',
+        btnInstallWeb: 'Install di Stremio Web',
+        btnCopyUrl: 'Salin Manifest URL',
+        step1: '<strong>Stremio Android (HP):</strong> Klik <em>Salin Manifest URL</em> → buka Stremio Android → tab <em>Addons</em> → tombol <em>+ Add addon</em> → tempel URL → <em>Install</em>.',
+        step2: '<strong>Stremio Android TV:</strong> Install lewat Stremio Android HP atau Stremio Web menggunakan akun Stremio yang sama; addon otomatis tersinkron ke TV.',
+        step3: '<strong>Saat Menonton:</strong> Buka menu Subtitle (ikon CC) → pilih bahasa utama → pilih track <em>DulSub- Naufal</em>.',
+        noticeOwner: '<strong>Mode Owner aktif:</strong> Semua API Key server otomatis dipakai — kamu tidak perlu input ulang API key.',
+        noticeVisitor: '<strong>Mode Pengunjung:</strong> Masukkan API Key milik Anda sendiri di bawah (API Key server terkunci khusus Owner).',
+        copiedToast: 'Manifest URL berhasil disalin!',
+        loggedOutToast: 'Logout Owner berhasil.',
+        loggedInToast: 'Login Owner berhasil! API Key server aktif.',
+        testingMsg: 'Sedang mengecek koneksi API...'
+      },
+      en: {
+        btnOwnerLogin: 'Owner Login',
+        ownerLoggedIn: 'Owner Active (Logout)',
+        modalTitle: 'Owner Login',
+        lblUsername: 'Username',
+        lblPassword: 'Password',
+        btnCancel: 'Cancel',
+        btnSignIn: 'Sign In',
+        heroDesc: 'Dual Subtitles for Stremio (Android, Android TV, Desktop & Web). Automatically translates with Gemini AI / Groq AI when your primary language subtitle is missing.',
+        sec1Title: '1. Languages & Dual Subtitle Appearance',
+        sec1Sub: 'Standard SRT + <font color> tags are fully supported by ExoPlayer & libVLC on Stremio Android.',
+        lblPrimaryLang: 'Primary Language (Target)',
+        lblSecondaryLang: 'Secondary Language (Companion / AI Source)',
+        lblFormat: 'Subtitle Output Format',
+        optSrt: 'SRT — Most Compatible (Android / TV / Desktop)',
+        optVtt: 'WebVTT — Best for Stremio Web',
+        lblPosition: 'Primary Language Position',
+        optBottom: 'Primary on Bottom (Recommended)',
+        optTop: 'Primary on Top',
+        lblColors: 'Text Colors',
+        chkColors: 'Use distinct line colors (HTML <font color>)',
+        lblPrimaryColor: 'Primary Language Color',
+        lblSecondaryColor: 'Secondary Language Color',
+        previewTag: 'Preview on Stremio Android / TV',
+        sec2Title: '2. Subtitle Providers, AI Translators & API Tester',
+        btnTestAll: 'Test All APIs',
+        envActive: 'Server Env Active',
+        btnTest: 'Test API',
+        btnCheckConn: 'Check Connection',
+        phApiKey: 'Enter your own API Key (leave blank if logged in as Owner)',
+        osv3Title: 'OpenSubtitles v3 (Free / No-Key Fallback)',
+        chkOsv3: 'Enable free OpenSubtitles v3 fallback',
+        aiSettingsTitle: 'AI Translation Settings (Auto-Fallback)',
+        lblAiMode: 'AI Translation Mode',
+        optAiFallback: 'Automatic when primary subtitle is missing',
+        optAiAlways: 'Always offer AI translated option in subtitle list',
+        optAiOff: 'Disable AI translation',
+        lblAiProvider: 'AI Engine Priority',
+        optAiAuto: 'Auto (Gemini AI → automatic fallback to Groq AI)',
+        optAiGroq: 'Prefer Groq AI (Ultra Fast)',
+        optAiGemini: 'Prefer Gemini AI only',
+        sec3Title: '3. Install on Stremio (Android / TV / Desktop)',
+        sec3Sub: 'Your configuration is encoded directly in the manifest URL (stateless & Vercel-ready).',
+        btnInstallApp: 'Install in Stremio App',
+        btnInstallWeb: 'Install in Stremio Web',
+        btnCopyUrl: 'Copy Manifest URL',
+        step1: '<strong>Stremio Android:</strong> Click <em>Copy Manifest URL</em> → open Stremio Android → <em>Addons</em> tab → <em>+ Add addon</em> → paste URL → <em>Install</em>.',
+        step2: '<strong>Stremio Android TV:</strong> Install via Stremio Android or Stremio Web on the same account; it syncs automatically to your TV.',
+        step3: '<strong>While Watching:</strong> Open Subtitles (CC icon) → pick your primary language → select <em>DulSub- Naufal</em>.',
+        noticeOwner: '<strong>Owner Mode active:</strong> Server API keys are enabled automatically — no need to enter keys.',
+        noticeVisitor: '<strong>Visitor Mode:</strong> Enter your own API keys below (server keys are locked for Owner only).',
+        copiedToast: 'Manifest URL copied!',
+        loggedOutToast: 'Logged out of Owner mode.',
+        loggedInToast: 'Owner login successful! Server API keys active.',
+        testingMsg: 'Testing API connection...'
+      },
+      ms: {
+        btnOwnerLogin: 'Log Masuk Pemilik',
+        ownerLoggedIn: 'Pemilik Aktif (Log Keluar)',
+        modalTitle: 'Log Masuk Pemilik',
+        lblUsername: 'Nama Pengguna',
+        lblPassword: 'Kata Laluan',
+        btnCancel: 'Batal',
+        btnSignIn: 'Log Masuk',
+        heroDesc: 'Dwi Sarikata untuk Stremio (Android, Android TV, Desktop & Web). Terjemahan automatik dengan Gemini AI / Groq AI jika sarikata bahasa utama tiada.',
+        sec1Title: '1. Bahasa & Paparan Dwi Sarikata',
+        sec1Sub: 'Format SRT + tag warna disokong penuh oleh ExoPlayer & libVLC di Stremio Android.',
+        lblPrimaryLang: 'Bahasa Utama (Sasaran)',
+        lblSecondaryLang: 'Bahasa Kedua (Pendamping / Sumber AI)',
+        lblFormat: 'Format Output Sarikata',
+        optSrt: 'SRT — Paling Serasi (Android / TV / Desktop)',
+        optVtt: 'WebVTT — Sesuai untuk Stremio Web',
+        lblPosition: 'Kedudukan Bahasa Utama',
+        optBottom: 'Bahasa Utama di Bawah (Disyorkan)',
+        optTop: 'Bahasa Utama di Atas',
+        lblColors: 'Warna Teks',
+        chkColors: 'Bezakan warna baris (HTML <font color>)',
+        lblPrimaryColor: 'Warna Bahasa Utama',
+        lblSecondaryColor: 'Warna Bahasa Kedua',
+        previewTag: 'Pratonton di Stremio Android / TV',
+        sec2Title: '2. Penyedia Sarikata, AI & Uji API',
+        btnTestAll: 'Uji Semua API',
+        envActive: 'Env Pelayan Aktif',
+        btnTest: 'Uji API',
+        btnCheckConn: 'Semak Sambungan',
+        phApiKey: 'Masukkan API Key anda (kosongkan jika log masuk Pemilik)',
+        osv3Title: 'OpenSubtitles v3 (Percuma / Tanpa Kunci)',
+        chkOsv3: 'Aktifkan fallback percuma OpenSubtitles v3',
+        aiSettingsTitle: 'Tetapan Terjemahan AI',
+        lblAiMode: 'Mod Terjemahan AI',
+        optAiFallback: 'Automatik jika sarikata utama tiada',
+        optAiAlways: 'Sentiasa tawarkan pilihan AI',
+        optAiOff: 'Matikan terjemahan AI',
+        lblAiProvider: 'Keutamaan Enjin AI',
+        optAiAuto: 'Auto (Gemini AI → fallback Groq AI)',
+        optAiGroq: 'Utamakan Groq AI (Pantas)',
+        optAiGemini: 'Utamakan Gemini AI sahaja',
+        sec3Title: '3. Pasang di Stremio (Android / TV / Desktop)',
+        sec3Sub: 'Konfigurasi dikodkan terus dalam URL manifest.',
+        btnInstallApp: 'Pasang di Aplikasi Stremio',
+        btnInstallWeb: 'Pasang di Stremio Web',
+        btnCopyUrl: 'Salin URL Manifest',
+        step1: '<strong>Stremio Android:</strong> Klik <em>Salin URL Manifest</em> → buka Stremio → <em>Addons</em> → <em>+ Add addon</em> → tampal URL → <em>Install</em>.',
+        step2: '<strong>Stremio Android TV:</strong> Pasang melalui telefon atau Stremio Web dengan akaun sama; ia disegerak automatik ke TV.',
+        step3: '<strong>Semasa Menonton:</strong> Buka menu Sarikata (CC) → pilih bahasa utama → pilih <em>DulSub- Naufal</em>.',
+        noticeOwner: '<strong>Mod Pemilik aktif:</strong> Semua kunci API pelayan digunakan secara automatik.',
+        noticeVisitor: '<strong>Mod Pelawat:</strong> Masukkan kunci API anda sendiri di bawah.',
+        copiedToast: 'URL Manifest disalin!',
+        loggedOutToast: 'Log keluar berjaya.',
+        loggedInToast: 'Log masuk Pemilik berjaya!',
+        testingMsg: 'Menguji sambungan API...'
+      },
+      es: {
+        btnOwnerLogin: 'Acceso Propietario',
+        ownerLoggedIn: 'Propietario Activo (Salir)',
+        modalTitle: 'Acceso Propietario',
+        lblUsername: 'Usuario',
+        lblPassword: 'Contraseña',
+        btnCancel: 'Cancelar',
+        btnSignIn: 'Entrar',
+        heroDesc: 'Subtítulos dobles para Stremio (Android, Android TV, Escritorio y Web). Traduce automáticamente con Gemini AI / Groq AI si falta tu idioma.',
+        sec1Title: '1. Idiomas y Estilo de Subtítulos Dobles',
+        sec1Sub: 'Formato SRT + colores HTML totalmente compatible con ExoPlayer y libVLC en Stremio Android.',
+        lblPrimaryLang: 'Idioma Principal (Objetivo)',
+        lblSecondaryLang: 'Idioma Secundario (Acompañante / Fuente AI)',
+        lblFormat: 'Formato de Salida',
+        optSrt: 'SRT — Máxima Compatibilidad (Android / TV / PC)',
+        optVtt: 'WebVTT — Ideal para Stremio Web',
+        lblPosition: 'Posición del Idioma Principal',
+        optBottom: 'Principal Abajo (Recomendado)',
+        optTop: 'Principal Arriba',
+        lblColors: 'Colores de Texto',
+        chkColors: 'Usar colores distintos por línea (<font color>)',
+        lblPrimaryColor: 'Color Principal',
+        lblSecondaryColor: 'Color Secundario',
+        previewTag: 'Vista Previa en Stremio Android / TV',
+        sec2Title: '2. Proveedores, Traductor AI y Prueba de API',
+        btnTestAll: 'Probar Todas las APIs',
+        envActive: 'Env del Servidor Activo',
+        btnTest: 'Probar API',
+        btnCheckConn: 'Probar Conexión',
+        phApiKey: 'Introduce tu API Key propia',
+        osv3Title: 'OpenSubtitles v3 (Gratis / Sin Clave)',
+        chkOsv3: 'Activar respaldo gratuito OpenSubtitles v3',
+        aiSettingsTitle: 'Configuración de Traducción AI',
+        lblAiMode: 'Modo de Traducción AI',
+        optAiFallback: 'Automático si falta el idioma principal',
+        optAiAlways: 'Ofrecer siempre opción traducida por AI',
+        optAiOff: 'Desactivar traducción AI',
+        lblAiProvider: 'Prioridad de Motor AI',
+        optAiAuto: 'Auto (Gemini AI → respaldo Groq AI)',
+        optAiGroq: 'Preferir Groq AI (Ultrarrápido)',
+        optAiGemini: 'Solo Gemini AI',
+        sec3Title: '3. Instalar en Stremio (Android / TV / PC)',
+        sec3Sub: 'Tu configuración se guarda codificada en la URL del manifiesto.',
+        btnInstallApp: 'Instalar en App Stremio',
+        btnInstallWeb: 'Instalar en Stremio Web',
+        btnCopyUrl: 'Copiar URL del Manifiesto',
+        step1: '<strong>Stremio Android:</strong> Pulsa <em>Copiar URL</em> → abre Stremio → <em>Addons</em> → <em>+ Add addon</em> → pega la URL → <em>Install</em>.',
+        step2: '<strong>Stremio Android TV:</strong> Instala desde tu móvil o Stremio Web con la misma cuenta para sincronizarlo.',
+        step3: '<strong>Al ver un video:</strong> Abre Subtítulos (CC) → elige tu idioma → selecciona <em>DulSub- Naufal</em>.',
+        noticeOwner: '<strong>Modo Propietario activo:</strong> Las claves del servidor se usan automáticamente.',
+        noticeVisitor: '<strong>Modo Visitante:</strong> Introduce tus propias claves API abajo.',
+        copiedToast: '¡URL copiada!',
+        loggedOutToast: 'Sesión cerrada.',
+        loggedInToast: '¡Acceso de Propietario activado!',
+        testingMsg: 'Probando conexión API...'
+      },
+      fr: {
+        btnOwnerLogin: 'Connexion Propriétaire',
+        ownerLoggedIn: 'Propriétaire Actif (Déconnexion)',
+        modalTitle: 'Connexion Propriétaire',
+        lblUsername: 'Nom d’utilisateur',
+        lblPassword: 'Mot de passe',
+        btnCancel: 'Annuler',
+        btnSignIn: 'Se connecter',
+        heroDesc: 'Sous-titres doubles pour Stremio (Android, Android TV, Desktop & Web). Traduction automatique par Gemini AI / Groq AI si nécessaire.',
+        sec1Title: '1. Langues et Apparence des Sous-titres',
+        sec1Sub: 'Format SRT + balises couleur pris en charge par ExoPlayer et libVLC sur Stremio Android.',
+        lblPrimaryLang: 'Langue Principale',
+        lblSecondaryLang: 'Langue Secondaire (Source AI)',
+        lblFormat: 'Format de Sortie',
+        optSrt: 'SRT — Compatible Android / TV / Desktop',
+        optVtt: 'WebVTT — Idéal pour Stremio Web',
+        lblPosition: 'Position de la Langue Principale',
+        optBottom: 'Principale en Bas (Recommandé)',
+        optTop: 'Principale en Haut',
+        lblColors: 'Couleurs du Texte',
+        chkColors: 'Couleurs distinctes (<font color>)',
+        lblPrimaryColor: 'Couleur Principale',
+        lblSecondaryColor: 'Couleur Secondaire',
+        previewTag: 'Aperçu sur Stremio Android / TV',
+        sec2Title: '2. Fournisseurs, Traducteur AI & Test API',
+        btnTestAll: 'Tester Toutes les APIs',
+        envActive: 'Env Serveur Actif',
+        btnTest: 'Tester API',
+        btnCheckConn: 'Tester Connexion',
+        phApiKey: 'Entrez votre propre clé API',
+        osv3Title: 'OpenSubtitles v3 (Gratuit / Sans Clé)',
+        chkOsv3: 'Activer OpenSubtitles v3 gratuit',
+        aiSettingsTitle: 'Paramètres de Traduction AI',
+        lblAiMode: 'Mode Traduction AI',
+        optAiFallback: 'Automatique si la langue principale manque',
+        optAiAlways: 'Toujours proposer la traduction AI',
+        optAiOff: 'Désactiver la traduction AI',
+        lblAiProvider: 'Priorité Moteur AI',
+        optAiAuto: 'Auto (Gemini AI → secours Groq AI)',
+        optAiGroq: 'Préférer Groq AI (Ultra Rapide)',
+        optAiGemini: 'Gemini AI uniquement',
+        sec3Title: '3. Installer sur Stremio (Android / TV / PC)',
+        sec3Sub: 'Votre configuration est encodée dans l’URL du manifeste.',
+        btnInstallApp: 'Installer dans Stremio',
+        btnInstallWeb: 'Installer dans Stremio Web',
+        btnCopyUrl: 'Copier l’URL du Manifeste',
+        step1: '<strong>Stremio Android :</strong> Copiez l’URL → Stremio → <em>Addons</em> → <em>+ Add addon</em> → collez l’URL.',
+        step2: '<strong>Stremio Android TV :</strong> Installez depuis mobile ou Web avec le même compte Stremio.',
+        step3: '<strong>Lecture :</strong> Menu Sous-titres (CC) → choisissez votre langue → <em>DulSub- Naufal</em>.',
+        noticeOwner: '<strong>Mode Propriétaire actif :</strong> Les clés serveur sont utilisées automatiquement.',
+        noticeVisitor: '<strong>Mode Visiteur :</strong> Entrez vos propres clés API ci-dessous.',
+        copiedToast: 'URL copiée !',
+        loggedOutToast: 'Déconnecté.',
+        loggedInToast: 'Connexion propriétaire réussie !',
+        testingMsg: 'Test de l’API en cours...'
+      },
+      ja: {
+        btnOwnerLogin: 'オーナーログイン',
+        ownerLoggedIn: 'オーナー有効 (ログアウト)',
+        modalTitle: 'オーナーログイン',
+        lblUsername: 'ユーザー名',
+        lblPassword: 'パスワード',
+        btnCancel: 'キャンセル',
+        btnSignIn: 'ログイン',
+        heroDesc: 'Stremio用デュアル字幕アドオン（Android / Android TV / Desktop / Web対応）。字幕がない場合はGemini AI / Groq AIで自動翻訳します。',
+        sec1Title: '1. 言語とデュアル字幕の表示設定',
+        sec1Sub: 'SRT形式＋カラータグはStremio Android（ExoPlayer/libVLC）で完全動作します。',
+        lblPrimaryLang: 'メイン言語（翻訳先）',
+        lblSecondaryLang: 'サブ言語（併記・翻訳元）',
+        lblFormat: '字幕出力形式',
+        optSrt: 'SRT — 最も互換性が高い (Android / TV / PC)',
+        optVtt: 'WebVTT — Stremio Web向け',
+        lblPosition: 'メイン言語の位置',
+        optBottom: '下に表示（推奨）',
+        optTop: '上に表示',
+        lblColors: '文字色',
+        chkColors: '行ごとに色分けする (<font color>)',
+        lblPrimaryColor: 'メイン言語の色',
+        lblSecondaryColor: 'サブ言語の色',
+        previewTag: 'Stremio Android / TV プレビュー',
+        sec2Title: '2. 字幕プロバイダー・AI翻訳・APIテスト',
+        btnTestAll: '全APIを一括テスト',
+        envActive: 'サーバーEnv有効',
+        btnTest: 'APIテスト',
+        btnCheckConn: '接続確認',
+        phApiKey: 'ご自身のAPIキーを入力してください',
+        osv3Title: 'OpenSubtitles v3（無料・キー不要）',
+        chkOsv3: '無料のOpenSubtitles v3フォールバックを有効化',
+        aiSettingsTitle: 'AI翻訳設定（自動フォールバック）',
+        lblAiMode: 'AI翻訳モード',
+        optAiFallback: 'メイン言語の字幕がない場合のみ自動翻訳',
+        optAiAlways: '常にAI翻訳オプションを表示',
+        optAiOff: 'AI翻訳を無効化',
+        lblAiProvider: 'AIエンジン優先度',
+        optAiAuto: '自動 (Gemini AI → Groq AIへ自動切替)',
+        optAiGroq: 'Groq AIを優先（高速）',
+        optAiGemini: 'Gemini AIのみ',
+        sec3Title: '3. Stremioにインストール',
+        sec3Sub: '設定はマニフェストURL内に安全にエンコードされます。',
+        btnInstallApp: 'Stremioアプリにインストール',
+        btnInstallWeb: 'Stremio Webでインストール',
+        btnCopyUrl: 'マニフェストURLをコピー',
+        step1: '<strong>Stremio Android:</strong> URLをコピー → Addons → <em>+ Add addon</em> → 貼り付けてインストール。',
+        step2: '<strong>Android TV:</strong> 同じアカウントでスマホ/Webからインストールすると自動同期されます。',
+        step3: '<strong>再生時:</strong> 字幕メニュー（CC）から <em>DulSub- Naufal</em> を選択してください。',
+        noticeOwner: '<strong>オーナーモード有効:</strong> サーバーのAPIキーが自動適用されます。',
+        noticeVisitor: '<strong>ビジターモード:</strong> ご自身のAPIキーを以下に入力してください。',
+        copiedToast: 'URLをコピーしました！',
+        loggedOutToast: 'ログアウトしました。',
+        loggedInToast: 'オーナーログイン成功！',
+        testingMsg: 'API接続を確認中...'
+      },
+      ko: {
+        btnOwnerLogin: '관리자 로그인',
+        ownerLoggedIn: '관리자 활성 (로그아웃)',
+        modalTitle: '관리자 로그인',
+        lblUsername: '아이디',
+        lblPassword: '비밀번호',
+        btnCancel: '취소',
+        btnSignIn: '로그인',
+        heroDesc: 'Stremio 듀얼 자막 애드온 (Android, Android TV, 데스크톱, 웹 지원). 기본 언어 자막이 없으면 Gemini AI / Groq AI로 자동 번역합니다.',
+        sec1Title: '1. 언어 및 듀얼 자막 스타일',
+        sec1Sub: 'SRT + 색상 태그는 Stremio Android(ExoPlayer/libVLC)에서 완벽하게 지원됩니다.',
+        lblPrimaryLang: '기본 언어 (대상)',
+        lblSecondaryLang: '보조 언어 (동시 표시 / AI 원본)',
+        lblFormat: '자막 출력 형식',
+        optSrt: 'SRT — 최고 호환성 (Android / TV / PC)',
+        optVtt: 'WebVTT — Stremio 웹용',
+        lblPosition: '기본 언어 위치',
+        optBottom: '아래에 표시 (권장)',
+        optTop: '위에 표시',
+        lblColors: '텍스트 색상',
+        chkColors: '줄별 색상 구분 (<font color>)',
+        lblPrimaryColor: '기본 언어 색상',
+        lblSecondaryColor: '보조 언어 색상',
+        previewTag: 'Stremio Android / TV 미리보기',
+        sec2Title: '2. 자막 제공자, AI 번역 & API 테스트',
+        btnTestAll: '모든 API 테스트',
+        envActive: '서버 Env 활성',
+        btnTest: 'API 테스트',
+        btnCheckConn: '연결 확인',
+        phApiKey: '본인의 API 키를 입력하세요',
+        osv3Title: 'OpenSubtitles v3 (무료 / 키 불필요)',
+        chkOsv3: '무료 OpenSubtitles v3 백업 사용',
+        aiSettingsTitle: 'AI 번역 설정',
+        lblAiMode: 'AI 번역 모드',
+        optAiFallback: '기본 자막이 없을 때만 자동 번역',
+        optAiAlways: '항상 AI 번역 옵션 표시',
+        optAiOff: 'AI 번역 끄기',
+        lblAiProvider: 'AI 엔진 우선순위',
+        optAiAuto: '자동 (Gemini AI → Groq AI 자동 전환)',
+        optAiGroq: 'Groq AI 우선 (초고속)',
+        optAiGemini: 'Gemini AI만 사용',
+        sec3Title: '3. Stremio에 설치',
+        sec3Sub: '설정이 매니페스트 URL에 인코딩됩니다.',
+        btnInstallApp: 'Stremio 앱에 설치',
+        btnInstallWeb: 'Stremio 웹에서 설치',
+        btnCopyUrl: '매니페스트 URL 복사',
+        step1: '<strong>Stremio Android:</strong> URL 복사 → Addons → <em>+ Add addon</em> → 붙여넣기 → 설치.',
+        step2: '<strong>Android TV:</strong> 같은 계정으로 모바일/웹에서 설치하면 TV에 자동 동기화됩니다.',
+        step3: '<strong>시청 중:</strong> 자막(CC) 메뉴에서 <em>DulSub- Naufal</em>을 선택하세요.',
+        noticeOwner: '<strong>관리자 모드 활성:</strong> 서버 API 키가 자동으로 적용됩니다.',
+        noticeVisitor: '<strong>방문자 모드:</strong> 아래에 본인의 API 키를 입력해 주세요.',
+        copiedToast: '매니페스트 URL 복사 완료!',
+        loggedOutToast: '로그아웃되었습니다.',
+        loggedInToast: '관리자 로그인 성공!',
+        testingMsg: 'API 연결 확인 중...'
+      },
+      zh: {
+        btnOwnerLogin: '管理员登录',
+        ownerLoggedIn: '管理员已登录 (退出)',
+        modalTitle: '管理员登录',
+        lblUsername: '用户名',
+        lblPassword: '密码',
+        btnCancel: '取消',
+        btnSignIn: '登录',
+        heroDesc: 'Stremio 双语字幕插件（支持 Android、Android TV、桌面端与网页端）。缺少主语言字幕时自动调用 Gemini AI / Groq AI 翻译。',
+        sec1Title: '1. 语言与双语字幕样式',
+        sec1Sub: '标准 SRT + 颜色标签完美兼容 Stremio Android (ExoPlayer / libVLC)。',
+        lblPrimaryLang: '主语言（目标）',
+        lblSecondaryLang: '副语言（伴随 / AI 源语言）',
+        lblFormat: '字幕输出格式',
+        optSrt: 'SRT — 最佳兼容性 (Android / TV / 电脑)',
+        optVtt: 'WebVTT — 适合 Stremio 网页版',
+        lblPosition: '主语言位置',
+        optBottom: '主语言在下方（推荐）',
+        optTop: '主语言在上方',
+        lblColors: '文字颜色',
+        chkColors: '区分上下行颜色 (<font color>)',
+        lblPrimaryColor: '主语言颜色',
+        lblSecondaryColor: '副语言颜色',
+        previewTag: 'Stremio Android / TV 预览',
+        sec2Title: '2. 字幕源、AI 翻译与 API 检测',
+        btnTestAll: '一键检测所有 API',
+        envActive: '服务器密钥已启用',
+        btnTest: '检测 API',
+        btnCheckConn: '检测连接',
+        phApiKey: '请输入您自己的 API Key',
+        osv3Title: 'OpenSubtitles v3（免费 / 无需 Key）',
+        chkOsv3: '启用免费 OpenSubtitles v3 备用源',
+        aiSettingsTitle: 'AI 翻译设置（自动切换）',
+        lblAiMode: 'AI 翻译模式',
+        optAiFallback: '仅在缺少主语言字幕时自动翻译',
+        optAiAlways: '始终在字幕列表中提供 AI 翻译',
+        optAiOff: '关闭 AI 翻译',
+        lblAiProvider: 'AI 引擎优先级',
+        optAiAuto: '自动（Gemini AI → 自动回退 Groq AI）',
+        optAiGroq: '优先 Groq AI（极速）',
+        optAiGemini: '仅使用 Gemini AI',
+        sec3Title: '3. 安装到 Stremio',
+        sec3Sub: '配置直接编码在 Manifest URL 中，安全且无状态。',
+        btnInstallApp: '在 Stremio 应用中安装',
+        btnInstallWeb: '在 Stremio 网页版安装',
+        btnCopyUrl: '复制 Manifest URL',
+        step1: '<strong>Stremio Android：</strong>复制 URL → 打开 Addons → <em>+ Add addon</em> → 粘贴并安装。',
+        step2: '<strong>Android TV：</strong>在手机或网页版登录同一账号安装，即可自动同步到电视。',
+        step3: '<strong>观影时：</strong>点击字幕图标 (CC) → 选择主语言 → 选择 <em>DulSub- Naufal</em>。',
+        noticeOwner: '<strong>管理员模式已启用：</strong>自动使用服务器内置 API Key，无需手动填写。',
+        noticeVisitor: '<strong>访客模式：</strong>请在下方填写您自己的 API Key（服务器密钥仅限管理员）。',
+        copiedToast: 'Manifest URL 已复制！',
+        loggedOutToast: '已退出管理员模式。',
+        loggedInToast: '管理员登录成功！',
+        testingMsg: '正在检测 API 连接...'
+      },
+      ar: {
+        btnOwnerLogin: 'دخول المالك',
+        ownerLoggedIn: 'وضع المالك نشط (خروج)',
+        modalTitle: 'تسجيل دخول المالك',
+        lblUsername: 'اسم المستخدم',
+        lblPassword: 'كلمة المرور',
+        btnCancel: 'إلغاء',
+        btnSignIn: 'دخول',
+        heroDesc: 'إضافة ترجمة مزدوجة لـ Stremio (أندرويد، أندرويد TV، الكمبيوتر والويب) مع ترجمة تلقائية عبر Gemini AI و Groq AI.',
+        sec1Title: '1. اللغات ومظهر الترجمة المزدوجة',
+        sec1Sub: 'صيغة SRT مع ألوان HTML مدعومة بالكامل في ExoPlayer و libVLC على Stremio Android.',
+        lblPrimaryLang: 'اللغة الأساسية (الهدف)',
+        lblSecondaryLang: 'اللغة الثانوية (المصدر)',
+        lblFormat: 'صيغة ملف الترجمة',
+        optSrt: 'SRT — الأكثر توافقاً (Android / TV / PC)',
+        optVtt: 'WebVTT — مناسب لـ Stremio Web',
+        lblPosition: 'موضع اللغة الأساسية',
+        optBottom: 'في الأسفل (موصى به)',
+        optTop: 'في الأعلى',
+        lblColors: 'ألوان النص',
+        chkColors: 'تمييز لون كل سطر (<font color>)',
+        lblPrimaryColor: 'لون اللغة الأساسية',
+        lblSecondaryColor: 'لون اللغة الثانوية',
+        previewTag: 'معاينة على Stremio Android / TV',
+        sec2Title: '2. مزودو الترجمة، الذكاء الاصطناعي واختبار API',
+        btnTestAll: 'اختبار جميع APIs',
+        envActive: 'مفتاح الخادم نشط',
+        btnTest: 'اختبار API',
+        btnCheckConn: 'فحص الاتصال',
+        phApiKey: 'أدخل مفتاح API الخاص بك',
+        osv3Title: 'OpenSubtitles v3 (مجاني بدون مفتاح)',
+        chkOsv3: 'تفعيل OpenSubtitles v3 المجاني',
+        aiSettingsTitle: 'إعدادات الترجمة بالذكاء الاصطناعي',
+        lblAiMode: 'وضع الترجمة بالذكاء الاصطناعي',
+        optAiFallback: 'تلقائي عند عدم توفر الترجمة الأساسية',
+        optAiAlways: 'عرض خيار الترجمة بالذكاء الاصطناعي دائماً',
+        optAiOff: 'إيقاف الترجمة بالذكاء الاصطناعي',
+        lblAiProvider: 'أولوية محرك AI',
+        optAiAuto: 'تلقائي (Gemini AI ← احتياطي Groq AI)',
+        optAiGroq: 'تفضيل Groq AI (فائق السرعة)',
+        optAiGemini: 'Gemini AI فقط',
+        sec3Title: '3. التثبيت في Stremio',
+        sec3Sub: 'يتم ترميز الإعدادات داخل رابط Manifest مباشرة.',
+        btnInstallApp: 'تثبيت في تطبيق Stremio',
+        btnInstallWeb: 'تثبيت في Stremio Web',
+        btnCopyUrl: 'نسخ رابط Manifest',
+        step1: '<strong>Stremio Android:</strong> انسخ الرابط ← Addons ← <em>+ Add addon</em> ← الصق الرابط ← تثبيت.',
+        step2: '<strong>Android TV:</strong> قم بالتثبيت من الهاتف أو الويب بنفس الحساب للمزامنة تلقائياً.',
+        step3: '<strong>أثناء المشاهدة:</strong> افتح قائمة الترجمة (CC) واختر <em>DulSub- Naufal</em>.',
+        noticeOwner: '<strong>وضع المالك نشط:</strong> يتم استخدام مفاتيح الخادم تلقائياً.',
+        noticeVisitor: '<strong>وضع الزائر:</strong> يرجى إدخال مفاتيح API الخاصة بك أدناه.',
+        copiedToast: 'تم نسخ رابط Manifest!',
+        loggedOutToast: 'تم تسجيل الخروج.',
+        loggedInToast: 'تم تسجيل دخول المالك بنجاح!',
+        testingMsg: 'جارٍ فحص اتصال API...'
+      }
+    };
+
     const els = {
+      uiLangSelect: document.getElementById('uiLangSelect'),
+      btnOwnerModal: document.getElementById('btnOwnerModal'),
+      ownerBtnText: document.getElementById('ownerBtnText'),
+      loginModal: document.getElementById('loginModal'),
+      btnCloseModal: document.getElementById('btnCloseModal'),
+      btnCancelModal: document.getElementById('btnCancelModal'),
+      ownerLoginForm: document.getElementById('ownerLoginForm'),
+      loginUsername: document.getElementById('loginUsername'),
+      loginPassword: document.getElementById('loginPassword'),
       primaryLang: document.getElementById('primaryLang'),
       secondaryLang: document.getElementById('secondaryLang'),
       format: document.getElementById('format'),
@@ -683,9 +1324,6 @@
       geminiModel: document.getElementById('geminiModel'),
       groqApiKey: document.getElementById('groqApiKey'),
       groqModel: document.getElementById('groqModel'),
-      ownerKey: document.getElementById('ownerKey'),
-      btnVerifyOwner: document.getElementById('btnVerifyOwner'),
-      ownerActiveBadge: document.getElementById('ownerActiveBadge'),
       visitorNotice: document.getElementById('visitorNotice'),
       previewLines: document.getElementById('previewLines'),
       manifestUrl: document.getElementById('manifestUrl'),
@@ -704,8 +1342,48 @@
       ko: '너무 늦기 전에 지금 당장 떠나야 해요.',
       zh: '我们必须趁还来得及马上离开。',
       es: 'Tenemos que irnos ahora mismo antes de que sea demasiado tarde.',
-      fr: 'Nous devons partir tout de suite avant qu’il ne soit trop tard.'
+      fr: 'Nous devons partir tout de suite avant qu’il ne soit trop tard.',
+      ar: 'يجب أن نغادر الآن قبل فوات الأوان.'
     };
+
+    let currentUiLang = 'id';
+    let ownerToken = '';
+    let isOwnerActive = false;
+
+    function t(key) {
+      return (I18N[currentUiLang] && I18N[currentUiLang][key]) || I18N.en[key] || key;
+    }
+
+    function applyUiLanguage(lang) {
+      currentUiLang = I18N[lang] ? lang : 'en';
+      localStorage.setItem('dulsub_ui_lang', currentUiLang);
+      els.uiLangSelect.value = currentUiLang;
+      document.documentElement.lang = currentUiLang;
+      document.documentElement.dir = currentUiLang === 'ar' ? 'rtl' : 'ltr';
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+        el.innerHTML = t(el.getAttribute('data-i18n-html'));
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
+      });
+      updateOwnerUiState();
+    }
+
+    function updateOwnerUiState() {
+      if (isOwnerActive) {
+        els.btnOwnerModal.classList.add('logged-in');
+        els.ownerBtnText.textContent = t('ownerLoggedIn');
+        els.visitorNotice.innerHTML = t('noticeOwner');
+      } else {
+        els.btnOwnerModal.classList.remove('logged-in');
+        els.ownerBtnText.textContent = t('btnOwnerLogin');
+        els.visitorNotice.innerHTML = t('noticeVisitor');
+      }
+    }
 
     function showToast(msg) {
       els.toast.textContent = msg;
@@ -751,13 +1429,13 @@
       if (els.osPassword.value.trim()) cfg.osPassword = els.osPassword.value.trim();
       if (els.geminiApiKey.value.trim()) cfg.geminiApiKey = els.geminiApiKey.value.trim();
       if (els.groqApiKey.value.trim()) cfg.groqApiKey = els.groqApiKey.value.trim();
-      if (els.ownerKey.value.trim()) cfg.ownerKey = els.ownerKey.value.trim();
+      if (ownerToken && isOwnerActive) cfg.ownerKey = ownerToken;
       return cfg;
     }
 
     function updatePreviewAndLinks() {
       const cfg = collectConfig();
-      const pSample = SAMPLE_LINES[cfg.primaryLang] || `[${cfg.primaryLang.toUpperCase()}] Subtitle utama`;
+      const pSample = SAMPLE_LINES[cfg.primaryLang] || `[${cfg.primaryLang.toUpperCase()}] Primary subtitle`;
       const sSample = SAMPLE_LINES[cfg.secondaryLang] || `[${cfg.secondaryLang.toUpperCase()}] Secondary subtitle`;
 
       const pColor = cfg.useColors ? cfg.primaryColor : '#FFFFFF';
@@ -787,7 +1465,7 @@
     }
 
     async function runApiTest(targets) {
-      targets.forEach((t) => setStatus(t, 'loading', 'Sedang mengecek koneksi API...'));
+      targets.forEach((tKey) => setStatus(tKey, 'loading', t('testingMsg')));
       els.btnTestAll.disabled = true;
       try {
         const res = await fetch('/api/test-providers', {
@@ -795,7 +1473,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             targets,
-            ownerKey: els.ownerKey.value.trim(),
+            ownerKey: isOwnerActive ? ownerToken : '',
             subdlApiKey: els.subdlApiKey.value.trim(),
             wyzieApiKey: els.wyzieApiKey.value.trim(),
             subsourceApiKey: els.subsourceApiKey.value.trim(),
@@ -814,7 +1492,7 @@
           setStatus(r.provider, state, r.message, r.latencyMs);
         }
       } catch (err) {
-        targets.forEach((t) => setStatus(t, 'err', `Gagal memanggil endpoint test: ${err.message}`));
+        targets.forEach((tKey) => setStatus(tKey, 'err', err.message));
       } finally {
         els.btnTestAll.disabled = false;
       }
@@ -851,20 +1529,18 @@
           if (parsed.groqModel) els.groqModel.value = parsed.groqModel;
           if (parsed.geminiMode) els.geminiMode.value = parsed.geminiMode;
           if (parsed.aiProvider) els.aiProvider.value = parsed.aiProvider;
-          if (parsed.ownerKey) els.ownerKey.value = parsed.ownerKey;
+          if (parsed.ownerKey) ownerToken = parsed.ownerKey;
         } catch {
           // Ignore invalid URL config
         }
       }
       const qp = new URLSearchParams(window.location.search).get('owner');
-      if (qp && !els.ownerKey.value) {
-        els.ownerKey.value = qp;
-      }
+      if (qp) ownerToken = qp;
+      if (!ownerToken) ownerToken = localStorage.getItem('dulsub_owner_token') || '';
     }
 
-    async function refreshDefaults(showFeedback = false) {
-      const ownerVal = els.ownerKey.value.trim();
-      const qs = ownerVal ? `?owner=${encodeURIComponent(ownerVal)}` : '';
+    async function refreshDefaults() {
+      const qs = ownerToken ? `?owner=${encodeURIComponent(ownerToken)}` : '';
       const res = await fetch('/api/defaults' + qs);
       const data = await res.json();
 
@@ -879,22 +1555,34 @@
       setTag('envGemini', data.envConfigured?.gemini);
       setTag('envGroq', data.envConfigured?.groq);
 
-      if (data.isOwner) {
-        els.ownerActiveBadge.style.display = 'inline-block';
-        els.visitorNotice.innerHTML = '<strong>Mode Owner aktif:</strong> Semua API Key server otomatis dipakai — kamu tidak perlu input ulang API key.';
-        if (showFeedback) setStatus('owner', 'ok', 'Kode Owner terverifikasi! Semua API Key server aktif.');
-      } else {
-        els.ownerActiveBadge.style.display = 'none';
-        els.visitorNotice.innerHTML = '<strong>Mode Pengunjung:</strong> Masukkan API Key milik Anda sendiri di bawah (API Key server terkunci khusus Owner).';
-        if (showFeedback && ownerVal) setStatus('owner', 'err', 'Kode Owner salah — mode pengunjung tetap aktif.');
+      isOwnerActive = Boolean(data.isOwner);
+      if (!isOwnerActive && ownerToken) {
+        localStorage.removeItem('dulsub_owner_token');
+        ownerToken = '';
       }
+      updateOwnerUiState();
       return data;
     }
 
+    function openLoginModal() {
+      document.getElementById('status-login').className = 'status-box';
+      els.loginModal.classList.add('open');
+      els.loginUsername.focus();
+    }
+
+    function closeLoginModal() {
+      els.loginModal.classList.remove('open');
+      els.loginPassword.value = '';
+    }
+
     async function init() {
+      const savedLang = localStorage.getItem('dulsub_ui_lang');
+      const browserLang = (navigator.language || 'en').slice(0, 2).toLowerCase();
+      applyUiLanguage(savedLang || (I18N[browserLang] ? browserLang : 'en'));
+
       loadExistingConfigFromUrl();
       try {
-        const data = await refreshDefaults(Boolean(els.ownerKey.value.trim()));
+        const data = await refreshDefaults();
         const langs = data.languages || [
           { code: 'id', name: 'Indonesian', nativeName: 'Bahasa Indonesia' },
           { code: 'en', name: 'English', nativeName: 'English' }
@@ -915,12 +1603,56 @@
         els.secondaryLang.value = 'en';
       }
 
-      els.btnVerifyOwner.addEventListener('click', async () => {
-        await refreshDefaults(true);
-        updatePreviewAndLinks();
+      updatePreviewAndLinks();
+
+      els.uiLangSelect.addEventListener('change', () => applyUiLanguage(els.uiLangSelect.value));
+
+      els.btnOwnerModal.addEventListener('click', async () => {
+        if (isOwnerActive) {
+          ownerToken = '';
+          isOwnerActive = false;
+          localStorage.removeItem('dulsub_owner_token');
+          await refreshDefaults();
+          updatePreviewAndLinks();
+          showToast(t('loggedOutToast'));
+        } else {
+          openLoginModal();
+        }
       });
 
-      updatePreviewAndLinks();
+      els.btnCloseModal.addEventListener('click', closeLoginModal);
+      els.btnCancelModal.addEventListener('click', closeLoginModal);
+      els.loginModal.addEventListener('click', (e) => {
+        if (e.target === els.loginModal) closeLoginModal();
+      });
+
+      els.ownerLoginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        setStatus('login', 'loading', 'Memverifikasi...');
+        try {
+          const res = await fetch('/api/owner-login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              username: els.loginUsername.value.trim(),
+              password: els.loginPassword.value
+            })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            setStatus('login', 'err', data.message || 'Login gagal.');
+            return;
+          }
+          ownerToken = data.ownerToken;
+          localStorage.setItem('dulsub_owner_token', ownerToken);
+          await refreshDefaults();
+          updatePreviewAndLinks();
+          closeLoginModal();
+          showToast(t('loggedInToast'));
+        } catch (err) {
+          setStatus('login', 'err', err.message);
+        }
+      });
 
       els.primaryColor.addEventListener('input', () => {
         els.primaryColorHex.value = els.primaryColor.value.toUpperCase();
@@ -944,6 +1676,7 @@
       });
 
       document.querySelectorAll('input, select').forEach((el) => {
+        if (el.id === 'uiLangSelect' || el.id === 'loginUsername' || el.id === 'loginPassword') return;
         el.addEventListener('change', updatePreviewAndLinks);
         el.addEventListener('input', updatePreviewAndLinks);
       });
@@ -959,11 +1692,11 @@
       els.btnCopyUrl.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(els.manifestUrl.value);
-          showToast('Manifest URL berhasil disalin!');
+          showToast(t('copiedToast'));
         } catch {
           els.manifestUrl.select();
           document.execCommand('copy');
-          showToast('Manifest URL disalin!');
+          showToast(t('copiedToast'));
         }
       });
     }

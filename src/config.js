@@ -27,14 +27,44 @@ export const DEFAULT_CONFIG = {
 
 /**
  * Constant-time check for owner access.
- * If OWNER_SECRET is configured on the server, ONLY requests presenting the matching
- * ownerKey may inherit server-side API keys from environment variables.
- * Public visitors MUST supply their own API keys.
+ * Supports:
+ * 1) Raw OWNER_SECRET (backwards-compatible)
+ * 2) Signed HMAC token issued by POST /api/owner-login
  */
+export function createOwnerToken() {
+  const secret = process.env.OWNER_SECRET || process.env.OWNER_PASSWORD || '';
+  if (!secret) return '';
+  return 'own_' + crypto.createHmac('sha256', secret).update('dulsub-owner-v1').digest('hex').slice(0, 32);
+}
+
+export function verifyOwnerCredentials(username, password) {
+  const expectedUser = (process.env.OWNER_USERNAME || 'naufalfaster').trim().toLowerCase();
+  const expectedPass = process.env.OWNER_PASSWORD || process.env.OWNER_SECRET || '';
+  if (!expectedPass || !username || !password) return false;
+  if (String(username).trim().toLowerCase() !== expectedUser) return false;
+  const a = Buffer.from(String(password), 'utf8');
+  const b = Buffer.from(String(expectedPass), 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
 export function verifyOwnerKey(candidate) {
-  const secret = process.env.OWNER_SECRET || '';
+  const secret = process.env.OWNER_SECRET || process.env.OWNER_PASSWORD || '';
   if (!secret || !candidate) return false;
-  const a = Buffer.from(String(candidate), 'utf8');
+  const candStr = String(candidate);
+
+  // Check signed token first
+  const expectedToken = createOwnerToken();
+  if (expectedToken) {
+    const ta = Buffer.from(candStr, 'utf8');
+    const tb = Buffer.from(expectedToken, 'utf8');
+    if (ta.length === tb.length && crypto.timingSafeEqual(ta, tb)) {
+      return true;
+    }
+  }
+
+  // Fallback: direct OWNER_SECRET match
+  const a = Buffer.from(candStr, 'utf8');
   const b = Buffer.from(String(secret), 'utf8');
   if (a.length !== b.length) return false;
   return crypto.timingSafeEqual(a, b);
