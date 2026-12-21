@@ -328,13 +328,13 @@ export function createApp() {
 
   app.get('/manifest.json', (req, res) => {
     const config = decodeConfig('default');
-    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.json(buildManifest(config, getBaseUrl(req)));
   });
 
   app.get('/:config/manifest.json', (req, res) => {
     const config = decodeConfig(req.params.config);
-    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.json(buildManifest(config, getBaseUrl(req)));
   });
 
