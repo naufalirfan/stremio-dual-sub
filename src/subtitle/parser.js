@@ -160,6 +160,7 @@ export function serializeSubtitle(cues, format = 'ass', styleOptions = {}) {
   const {
     primaryPosition = 'bottom',
     fontSize = 'medium',
+    swapEmphasis = false,
     useColors = true,
     primaryColor = '#FFFFFF',
     secondaryColor = '#FFD700'
@@ -172,9 +173,15 @@ export function serializeSubtitle(cues, format = 'ass', styleOptions = {}) {
       large: { p: 70, s: 62, outline: 2.8, marginV: 72 }
     };
     const sz = sizePresets[fontSize] || sizePresets.medium;
+    const pSize = swapEmphasis ? sz.s : sz.p;
+    const sSize = swapEmphasis ? sz.p : sz.s;
 
-    const pStyleColor = useColors ? hexToAssStyleColor(primaryColor, '&H00FFFFFF') : '&H00FFFFFF';
-    const sStyleColor = useColors ? hexToAssStyleColor(secondaryColor, '&H0000D7FF') : '&H00FFFFFF';
+    const pStyleColor = useColors
+      ? hexToAssStyleColor(swapEmphasis ? secondaryColor : primaryColor, '&H00FFFFFF')
+      : '&H00FFFFFF';
+    const sStyleColor = useColors
+      ? hexToAssStyleColor(swapEmphasis ? primaryColor : secondaryColor, '&H0000D7FF')
+      : '&H00FFFFFF';
     const pInline = `${pStyleColor}&`;
     const sInline = `${sStyleColor}&`;
 
@@ -189,8 +196,8 @@ export function serializeSubtitle(cues, format = 'ass', styleOptions = {}) {
       '',
       '[V4+ Styles]',
       'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
-      `Style: Primary,Arial,${sz.p},${pStyleColor},&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,${sz.outline},1.0,2,60,60,${sz.marginV},1`,
-      `Style: Secondary,Arial,${sz.s},${sStyleColor},&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,${sz.outline},1.0,2,60,60,${sz.marginV},1`,
+      `Style: Primary,Arial,${pSize},${pStyleColor},&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,${sz.outline},1.0,2,60,60,${sz.marginV},1`,
+      `Style: Secondary,Arial,${sSize},${sStyleColor},&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,${sz.outline},1.0,2,60,60,${sz.marginV},1`,
       '',
       '[Events]',
       'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'
@@ -202,10 +209,10 @@ export function serializeSubtitle(cues, format = 'ass', styleOptions = {}) {
 
       if (c.primary !== undefined || c.secondary !== undefined) {
         const pPart = c.primary
-          ? (useColors ? `{\\1c${pInline}\\fs${sz.p}}${escapeAss(c.primary)}` : `{\\fs${sz.p}}${escapeAss(c.primary)}`)
+          ? (useColors ? `{\\1c${pInline}\\fs${pSize}}${escapeAss(c.primary)}` : `{\\fs${pSize}}${escapeAss(c.primary)}`)
           : '';
         const sPart = c.secondary
-          ? (useColors ? `{\\1c${sInline}\\fs${sz.s}}${escapeAss(c.secondary)}` : `{\\fs${sz.s}}${escapeAss(c.secondary)}`)
+          ? (useColors ? `{\\1c${sInline}\\fs${sSize}}${escapeAss(c.secondary)}` : `{\\fs${sSize}}${escapeAss(c.secondary)}`)
           : '';
 
         if (pPart && sPart) {

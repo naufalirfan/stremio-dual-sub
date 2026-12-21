@@ -41,7 +41,7 @@ function buildManifest(config, baseUrl) {
 
   return {
     id: 'org.naufal.stremio.dualsub',
-    version: '1.2.4',
+    version: '1.2.5',
     name: 'DualSub-Naufal',
     logo: `${baseUrl}/logo.png`,
     description:
@@ -115,7 +115,7 @@ async function handleSubtitlesRequest(req, res) {
           if (count >= 4) break;
           count++;
           const payload = encodePayload({
-            v: 4,
+            v: 5,
             m: 'merge',
             p: compactSource(p),
             s: compactSource(s)
@@ -139,7 +139,7 @@ async function handleSubtitlesRequest(req, res) {
       const topSources = secondary.slice(0, 2);
       topSources.forEach((s, idx) => {
         const payload = encodePayload({
-          v: 4,
+          v: 5,
           m: 'ai',
           s: compactSource(s)
         });
@@ -173,15 +173,18 @@ async function handleSubtitleFileRequest(req, res) {
     const pLang = getLanguage(config.primaryLang);
     const sLang = getLanguage(config.secondaryLang);
 
-    // Dynamic 2-way order: whichever language bucket the user picked in Stremio appears on TOP
+    // Dynamic 2-way order & emphasis: whichever language bucket the user picked appears on TOP and LARGER
     let effectivePrimaryPosition = config.primaryPosition;
+    let swapEmphasis = false;
     if (bucket === pLang.code3) {
       effectivePrimaryPosition = 'top';
+      swapEmphasis = false;
     } else if (bucket === sLang.code3 && sLang.code3 !== pLang.code3) {
       effectivePrimaryPosition = 'bottom';
+      swapEmphasis = true;
     }
 
-    const cacheKey = `sub:${configToken.slice(0, 24)}:${payloadToken}:${ext}:${effectivePrimaryPosition}`;
+    const cacheKey = `sub:${configToken.slice(0, 24)}:${payloadToken}:${ext}:${effectivePrimaryPosition}:${swapEmphasis ? 1 : 0}`;
     const cached = subtitleCache.get(cacheKey);
     if (cached) {
       res.setHeader('Content-Type', contentType);
@@ -193,6 +196,7 @@ async function handleSubtitleFileRequest(req, res) {
     const styleOptions = {
       primaryPosition: effectivePrimaryPosition,
       fontSize: config.fontSize,
+      swapEmphasis,
       useColors: config.useColors,
       primaryColor: config.primaryColor,
       secondaryColor: config.secondaryColor
