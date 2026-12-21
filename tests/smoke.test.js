@@ -106,7 +106,7 @@ test('OWNER_SECRET isolates server API keys from public visitors', () => {
   }
 });
 
-test('Express HTTP routes respond properly (DulSub- Naufal manifest, configure, health, api tester)', async () => {
+test('Express HTTP routes respond properly (DualSub-Naufal manifest, configure, health, api tester)', async () => {
   const app = createApp();
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -124,14 +124,14 @@ test('Express HTTP routes respond properly (DulSub- Naufal manifest, configure, 
     assert.equal(manifestRes.headers.get('access-control-allow-origin'), '*');
     const manifest = await manifestRes.json();
     assert.equal(manifest.id, 'org.naufal.stremio.dualsub');
-    assert.equal(manifest.name, 'DulSub- Naufal');
+    assert.equal(manifest.name, 'DualSub-Naufal');
     assert.deepEqual(manifest.resources, ['subtitles']);
     assert.equal(manifest.behaviorHints.configurable, true);
 
     const htmlRes = await fetch(`${base}/configure`);
     assert.equal(htmlRes.status, 200);
     const html = await htmlRes.text();
-    assert.match(html, /DulSub- Naufal/);
+    assert.match(html, /DualSub-Naufal/);
     assert.match(html, /uiLangSelect/);
     assert.match(html, /ownerLoginForm/);
 

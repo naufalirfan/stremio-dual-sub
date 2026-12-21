@@ -41,8 +41,8 @@ function buildManifest(config) {
 
   return {
     id: 'org.naufal.stremio.dualsub',
-    version: '1.1.0',
-    name: 'DulSub- Naufal',
+    version: '1.1.1',
+    name: 'DualSub-Naufal',
     description:
       `Dual Subtitle (${pLang.name} + ${sLang.name}) untuk Stremio Android, TV, Desktop & Web. ` +
       `Menggabungkan SubDL, Wyzie, SubSource & OpenSubtitles, dengan terjemahan otomatis Gemini AI / Groq AI jika subtitle utama belum tersedia.`,
