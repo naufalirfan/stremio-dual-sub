@@ -60,9 +60,9 @@ test('mergeDualSubtitles aligns overlapping primary and secondary cues', () => {
     secondaryColor: '#FFD700'
   });
   assert.match(assOut, /\[Script Info\]/);
-  assert.match(assOut, /Style: Primary,Arial,76,&H00FFFFFF,/);
-  assert.match(assOut, /Style: Secondary,Arial,68,&H0000D7FF,/);
-  assert.match(assOut, /\{\\1c&H0000D7FF&\\fs68\}Hello world\\N\{\\1c&H00FFFFFF&\\fs76\}Halo dunia/);
+  assert.match(assOut, /Style: Primary,Arial,56,&H00FFFFFF,/);
+  assert.match(assOut, /Style: Secondary,Arial,48,&H0000D7FF,/);
+  assert.match(assOut, /\{\\1c&H0000D7FF&\\fs48\}Hello world\\N\{\\1c&H00FFFFFF&\\fs56\}Halo dunia/);
 });
 
 test('pairTranslatedSubtitles preserves exact 1:1 timestamps', () => {

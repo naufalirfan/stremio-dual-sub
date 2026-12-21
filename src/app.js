@@ -41,7 +41,7 @@ function buildManifest(config, baseUrl) {
 
   return {
     id: 'org.naufal.stremio.dualsub',
-    version: '1.2.2',
+    version: '1.2.3',
     name: 'DualSub-Naufal',
     logo: `${baseUrl}/logo.png`,
     description:
@@ -115,7 +115,7 @@ async function handleSubtitlesRequest(req, res) {
           if (count >= 4) break;
           count++;
           const payload = encodePayload({
-            v: 2,
+            v: 3,
             m: 'merge',
             p: compactSource(p),
             s: compactSource(s)
@@ -139,7 +139,7 @@ async function handleSubtitlesRequest(req, res) {
       const topSources = secondary.slice(0, 2);
       topSources.forEach((s, idx) => {
         const payload = encodePayload({
-          v: 2,
+          v: 3,
           m: 'ai',
           s: compactSource(s)
         });
@@ -180,6 +180,7 @@ async function handleSubtitleFileRequest(req, res) {
     const payload = decodePayload(payloadToken);
     const styleOptions = {
       primaryPosition: config.primaryPosition,
+      fontSize: config.fontSize,
       useColors: config.useColors,
       primaryColor: config.primaryColor,
       secondaryColor: config.secondaryColor

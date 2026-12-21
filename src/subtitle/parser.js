@@ -159,12 +159,20 @@ function escapeAss(text) {
 export function serializeSubtitle(cues, format = 'ass', styleOptions = {}) {
   const {
     primaryPosition = 'bottom',
+    fontSize = 'medium',
     useColors = true,
     primaryColor = '#FFFFFF',
     secondaryColor = '#FFD700'
   } = styleOptions;
 
   if (format === 'ass') {
+    const sizePresets = {
+      small: { p: 46, s: 40, outline: 2.0, marginV: 32 },
+      medium: { p: 56, s: 48, outline: 2.4, marginV: 36 },
+      large: { p: 70, s: 62, outline: 2.8, marginV: 44 }
+    };
+    const sz = sizePresets[fontSize] || sizePresets.medium;
+
     const pStyleColor = useColors ? hexToAssStyleColor(primaryColor, '&H00FFFFFF') : '&H00FFFFFF';
     const sStyleColor = useColors ? hexToAssStyleColor(secondaryColor, '&H0000D7FF') : '&H00FFFFFF';
     const pInline = `${pStyleColor}&`;
@@ -181,8 +189,8 @@ export function serializeSubtitle(cues, format = 'ass', styleOptions = {}) {
       '',
       '[V4+ Styles]',
       'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
-      `Style: Primary,Arial,76,${pStyleColor},&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,3.2,1.5,2,60,60,52,1`,
-      `Style: Secondary,Arial,68,${sStyleColor},&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,3.0,1.5,2,60,60,52,1`,
+      `Style: Primary,Arial,${sz.p},${pStyleColor},&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,${sz.outline},1.0,2,60,60,${sz.marginV},1`,
+      `Style: Secondary,Arial,${sz.s},${sStyleColor},&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,${sz.outline},1.0,2,60,60,${sz.marginV},1`,
       '',
       '[Events]',
       'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'
@@ -194,10 +202,10 @@ export function serializeSubtitle(cues, format = 'ass', styleOptions = {}) {
 
       if (c.primary !== undefined || c.secondary !== undefined) {
         const pPart = c.primary
-          ? (useColors ? `{\\1c${pInline}\\fs76}${escapeAss(c.primary)}` : `{\\fs76}${escapeAss(c.primary)}`)
+          ? (useColors ? `{\\1c${pInline}\\fs${sz.p}}${escapeAss(c.primary)}` : `{\\fs${sz.p}}${escapeAss(c.primary)}`)
           : '';
         const sPart = c.secondary
-          ? (useColors ? `{\\1c${sInline}\\fs68}${escapeAss(c.secondary)}` : `{\\fs68}${escapeAss(c.secondary)}`)
+          ? (useColors ? `{\\1c${sInline}\\fs${sz.s}}${escapeAss(c.secondary)}` : `{\\fs${sz.s}}${escapeAss(c.secondary)}`)
           : '';
 
         if (pPart && sPart) {

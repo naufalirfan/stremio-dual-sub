@@ -512,6 +512,14 @@
             <option value="top" data-i18n="optTop">Bahasa Utama di Atas</option>
           </select>
         </div>
+        <div>
+          <label for="fontSize">Ukuran Font (ASS)</label>
+          <select id="fontSize">
+            <option value="small">Kecil (46px / 40px)</option>
+            <option value="medium" selected>Sedang — Rekomendasi (56px / 48px)</option>
+            <option value="large">Besar (70px / 62px)</option>
+          </select>
+        </div>
       </div>
 
       <div class="grid" style="margin-top: 14px;">
@@ -1308,6 +1316,7 @@
       secondaryLang: document.getElementById('secondaryLang'),
       format: document.getElementById('format'),
       primaryPosition: document.getElementById('primaryPosition'),
+      fontSize: document.getElementById('fontSize'),
       useColors: document.getElementById('useColors'),
       primaryColor: document.getElementById('primaryColor'),
       primaryColorHex: document.getElementById('primaryColorHex'),
@@ -1414,6 +1423,7 @@
         secondaryLang: els.secondaryLang.value || 'en',
         format: els.format.value || 'ass',
         primaryPosition: els.primaryPosition.value || 'bottom',
+        fontSize: els.fontSize.value || 'medium',
         useColors: els.useColors.checked,
         primaryColor: els.primaryColorHex.value.trim() || '#FFFFFF',
         secondaryColor: els.secondaryColorHex.value.trim() || '#FFD700',
@@ -1442,9 +1452,11 @@
 
       const pColor = cfg.useColors ? cfg.primaryColor : '#FFFFFF';
       const sColor = cfg.useColors ? cfg.secondaryColor : '#FFFFFF';
+      const pxMap = { small: ['13px', '11.5px'], medium: ['16px', '14px'], large: ['19px', '17px'] };
+      const [pPx, sPx] = pxMap[cfg.fontSize] || pxMap.medium;
 
-      const pHtml = `<div style="color:${pColor}">${pSample}</div>`;
-      const sHtml = `<div style="color:${sColor}">${sSample}</div>`;
+      const pHtml = `<div style="color:${pColor};font-size:${pPx}">${pSample}</div>`;
+      const sHtml = `<div style="color:${sColor};font-size:${sPx}">${sSample}</div>`;
       els.previewLines.innerHTML = cfg.primaryPosition === 'top' ? pHtml + sHtml : sHtml + pHtml;
 
       const token = base64UrlEncode(JSON.stringify(cfg));
@@ -1509,6 +1521,7 @@
           if (parsed.secondaryLang) els.secondaryLang.value = parsed.secondaryLang;
           if (parsed.format) els.format.value = parsed.format;
           if (parsed.primaryPosition) els.primaryPosition.value = parsed.primaryPosition;
+          if (parsed.fontSize) els.fontSize.value = parsed.fontSize;
           if (typeof parsed.useColors === 'boolean') els.useColors.checked = parsed.useColors;
           if (parsed.primaryColor) {
             els.primaryColor.value = parsed.primaryColor;

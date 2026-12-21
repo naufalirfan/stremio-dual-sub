@@ -6,6 +6,7 @@ export const DEFAULT_CONFIG = {
   secondaryLang: process.env.DEFAULT_SECONDARY_LANG || 'en',
   format: process.env.DEFAULT_FORMAT || 'ass', // 'ass' (true 2 colors on Desktop/Android/TV) | 'vtt' | 'srt'
   primaryPosition: 'bottom', // 'bottom' | 'top'
+  fontSize: 'medium', // 'small' | 'medium' | 'large'
   useColors: true,
   primaryColor: '#FFFFFF',
   secondaryColor: '#FFD700',
@@ -118,6 +119,7 @@ export function decodeConfig(encoded) {
   merged.secondaryLang = getLanguage(merged.secondaryLang).code2;
   merged.format = ['ass', 'vtt', 'srt'].includes(merged.format) ? merged.format : 'ass';
   merged.primaryPosition = merged.primaryPosition === 'top' ? 'top' : 'bottom';
+  merged.fontSize = ['small', 'medium', 'large'].includes(merged.fontSize) ? merged.fontSize : 'medium';
   merged.useColors = merged.useColors !== false && merged.useColors !== 'false';
   merged.useOsV3Fallback = merged.useOsV3Fallback !== false && merged.useOsV3Fallback !== 'false';
   if (!['fallback', 'always', 'off'].includes(merged.geminiMode)) {
