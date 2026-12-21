@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { getLanguage } from './languages.js';
 
 export const DEFAULT_CONFIG = {
@@ -10,13 +11,34 @@ export const DEFAULT_CONFIG = {
   secondaryColor: '#FFD700',
   useOsV3Fallback: true,
   geminiMode: 'fallback', // 'fallback' (only if primary missing) | 'always' | 'off'
-  geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  aiProvider: process.env.DEFAULT_AI_PROVIDER || 'auto', // 'auto' | 'gemini' | 'groq'
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-flash-latest',
+  groqModel: process.env.GROQ_MODEL || 'openai/gpt-oss-20b',
+  ownerKey: '',
   osApiKey: '',
   osUsername: '',
   osPassword: '',
   subdlApiKey: '',
-  geminiApiKey: ''
+  wyzieApiKey: '',
+  subsourceApiKey: '',
+  geminiApiKey: '',
+  groqApiKey: ''
 };
+
+/**
+ * Constant-time check for owner access.
+ * If OWNER_SECRET is configured on the server, ONLY requests presenting the matching
+ * ownerKey may inherit server-side API keys from environment variables.
+ * Public visitors MUST supply their own API keys.
+ */
+export function verifyOwnerKey(candidate) {
+  const secret = process.env.OWNER_SECRET || '';
+  if (!secret || !candidate) return false;
+  const a = Buffer.from(String(candidate), 'utf8');
+  const b = Buffer.from(String(secret), 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
 
 export function encodeConfig(configObj) {
   const clean = {};
@@ -43,15 +65,23 @@ export function decodeConfig(encoded) {
     }
   }
 
+  // Allow server env keys ONLY when OWNER_SECRET is unset (local dev) OR ownerKey matches OWNER_SECRET
+  const allowServerKeys = !process.env.OWNER_SECRET || verifyOwnerKey(userCfg.ownerKey);
+
   const merged = {
     ...DEFAULT_CONFIG,
     ...userCfg,
-    osApiKey: userCfg.osApiKey || process.env.OPENSUBTITLES_API_KEY || '',
-    osUsername: userCfg.osUsername || process.env.OPENSUBTITLES_USERNAME || '',
-    osPassword: userCfg.osPassword || process.env.OPENSUBTITLES_PASSWORD || '',
-    subdlApiKey: userCfg.subdlApiKey || process.env.SUBDL_API_KEY || '',
-    geminiApiKey: userCfg.geminiApiKey || process.env.GEMINI_API_KEY || '',
-    geminiModel: userCfg.geminiModel || process.env.GEMINI_MODEL || 'gemini-2.5-flash'
+    isOwner: allowServerKeys && Boolean(process.env.OWNER_SECRET),
+    osApiKey: userCfg.osApiKey || (allowServerKeys ? process.env.OPENSUBTITLES_API_KEY || '' : ''),
+    osUsername: userCfg.osUsername || (allowServerKeys ? process.env.OPENSUBTITLES_USERNAME || '' : ''),
+    osPassword: userCfg.osPassword || (allowServerKeys ? process.env.OPENSUBTITLES_PASSWORD || '' : ''),
+    subdlApiKey: userCfg.subdlApiKey || (allowServerKeys ? process.env.SUBDL_API_KEY || '' : ''),
+    wyzieApiKey: userCfg.wyzieApiKey || (allowServerKeys ? process.env.WYZIE_API_KEY || '' : ''),
+    subsourceApiKey: userCfg.subsourceApiKey || (allowServerKeys ? process.env.SUBSOURCE_API_KEY || '' : ''),
+    geminiApiKey: userCfg.geminiApiKey || (allowServerKeys ? process.env.GEMINI_API_KEY || '' : ''),
+    groqApiKey: userCfg.groqApiKey || (allowServerKeys ? process.env.GROQ_API_KEY || '' : ''),
+    geminiModel: userCfg.geminiModel || process.env.GEMINI_MODEL || 'gemini-flash-latest',
+    groqModel: userCfg.groqModel || process.env.GROQ_MODEL || 'openai/gpt-oss-20b'
   };
 
   merged.primaryLang = getLanguage(merged.primaryLang).code2;
@@ -62,6 +92,9 @@ export function decodeConfig(encoded) {
   merged.useOsV3Fallback = merged.useOsV3Fallback !== false && merged.useOsV3Fallback !== 'false';
   if (!['fallback', 'always', 'off'].includes(merged.geminiMode)) {
     merged.geminiMode = 'fallback';
+  }
+  if (!['auto', 'gemini', 'groq'].includes(merged.aiProvider)) {
+    merged.aiProvider = 'auto';
   }
 
   return merged;

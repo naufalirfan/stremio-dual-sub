@@ -66,16 +66,47 @@ test('encodeConfig and decodeConfig round-trip cleanly', () => {
     primaryLang: 'id',
     secondaryLang: 'en',
     format: 'srt',
-    geminiMode: 'always'
+    geminiMode: 'always',
+    aiProvider: 'groq'
   });
   const cfg = decodeConfig(token);
   assert.equal(cfg.primaryLang, 'id');
   assert.equal(cfg.secondaryLang, 'en');
   assert.equal(cfg.format, 'srt');
   assert.equal(cfg.geminiMode, 'always');
+  assert.equal(cfg.aiProvider, 'groq');
 });
 
-test('Express HTTP routes respond properly (manifest, configure, health, api tester)', async () => {
+test('OWNER_SECRET isolates server API keys from public visitors', () => {
+  const prevSecret = process.env.OWNER_SECRET;
+  const prevSubdl = process.env.SUBDL_API_KEY;
+  process.env.OWNER_SECRET = 'test-secret-123';
+  process.env.SUBDL_API_KEY = 'server-subdl-key';
+
+  try {
+    // Public visitor without ownerKey gets NO server key
+    const visitorCfg = decodeConfig(encodeConfig({ primaryLang: 'id' }));
+    assert.equal(visitorCfg.isOwner, false);
+    assert.equal(visitorCfg.subdlApiKey, '');
+
+    // Public visitor with their own key gets only their own key
+    const visitorOwnCfg = decodeConfig(encodeConfig({ subdlApiKey: 'visitor-own-key' }));
+    assert.equal(visitorOwnCfg.isOwner, false);
+    assert.equal(visitorOwnCfg.subdlApiKey, 'visitor-own-key');
+
+    // Owner with matching ownerKey inherits server key without typing it
+    const ownerCfg = decodeConfig(encodeConfig({ ownerKey: 'test-secret-123' }));
+    assert.equal(ownerCfg.isOwner, true);
+    assert.equal(ownerCfg.subdlApiKey, 'server-subdl-key');
+  } finally {
+    if (prevSecret === undefined) delete process.env.OWNER_SECRET;
+    else process.env.OWNER_SECRET = prevSecret;
+    if (prevSubdl === undefined) delete process.env.SUBDL_API_KEY;
+    else process.env.SUBDL_API_KEY = prevSubdl;
+  }
+});
+
+test('Express HTTP routes respond properly (DulSub- Naufal manifest, configure, health, api tester)', async () => {
   const app = createApp();
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -93,22 +124,24 @@ test('Express HTTP routes respond properly (manifest, configure, health, api tes
     assert.equal(manifestRes.headers.get('access-control-allow-origin'), '*');
     const manifest = await manifestRes.json();
     assert.equal(manifest.id, 'org.naufal.stremio.dualsub');
+    assert.equal(manifest.name, 'DulSub- Naufal');
     assert.deepEqual(manifest.resources, ['subtitles']);
     assert.equal(manifest.behaviorHints.configurable, true);
 
     const htmlRes = await fetch(`${base}/configure`);
     assert.equal(htmlRes.status, 200);
     const html = await htmlRes.text();
+    assert.match(html, /DulSub- Naufal/);
     assert.match(html, /Cek Semua API Sekaligus/);
 
     const testRes = await fetch(`${base}/api/test-providers`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ targets: ['opensubtitles', 'subdl', 'gemini'] })
+      body: JSON.stringify({ targets: ['subdl', 'wyzie', 'subsource', 'opensubtitles', 'gemini', 'groq'] })
     });
     assert.equal(testRes.status, 200);
     const testJson = await testRes.json();
-    assert.equal(testJson.results.length, 3);
+    assert.equal(testJson.results.length, 6);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

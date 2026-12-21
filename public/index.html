@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stremio Dual Subtitle — Konfigurasi & API Tester</title>
+  <title>DulSub- Naufal — Konfigurasi &amp; API Tester</title>
   <style>
     :root {
       --bg: #0c0d14;
@@ -14,9 +14,6 @@
       --muted: #9aa0b8;
       --accent: #7b5cff;
       --accent-hover: #8f74ff;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --err: #ef4444;
       --radius: 12px;
     }
 
@@ -31,7 +28,7 @@
     }
 
     .container {
-      max-width: 920px;
+      max-width: 940px;
       margin: 0 auto;
       padding: 24px 16px 64px;
     }
@@ -63,7 +60,7 @@
     }
     header p {
       margin: 0 auto;
-      max-width: 640px;
+      max-width: 660px;
       color: var(--muted);
       font-size: 14.5px;
     }
@@ -111,11 +108,6 @@
       font-weight: 500;
       color: #d6daf0;
       margin-bottom: 6px;
-    }
-    .hint {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 4px;
     }
 
     input[type="text"],
@@ -188,6 +180,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .env-tag {
       font-size: 11px;
@@ -234,7 +227,6 @@
       cursor: not-allowed;
     }
 
-    /* API Test Status */
     .status-box {
       margin-top: 10px;
       padding: 9px 12px;
@@ -273,7 +265,6 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
-    /* Live Preview Screen */
     .preview-screen {
       background: linear-gradient(180deg, #1b2238 0%, #0d101b 100%);
       border: 1px solid var(--border);
@@ -359,13 +350,13 @@
     <header>
       <div class="badge-row">
         <span class="pill">Stremio Android &amp; TV Ready</span>
-        <span class="pill">OpenSubtitles + SubDL</span>
-        <span class="pill">Gemini AI Auto-Translate</span>
+        <span class="pill">SubDL + Wyzie + SubSource + OpenSubtitles</span>
+        <span class="pill">Gemini AI + Groq AI Fallback</span>
       </div>
-      <h1>Stremio Dual Subtitle Addon</h1>
+      <h1>DulSub- Naufal</h1>
       <p>
-        Tampilkan dua bahasa subtitle sekaligus di Stremio (Android, Android TV, Desktop &amp; Web).
-        Otomatis menerjemahkan dengan Gemini AI jika subtitle bahasa utama belum tersedia.
+        Dual Subtitle untuk Stremio (Android, Android TV, Desktop &amp; Web).
+        Otomatis menerjemahkan dengan Gemini AI / Groq AI jika subtitle bahasa utama belum tersedia.
       </p>
     </header>
 
@@ -437,12 +428,84 @@
     <section class="card">
       <div class="card-header">
         <div>
-          <h2>2. Penyedia Subtitle, Gemini AI &amp; Cek API</h2>
-          <p class="card-sub">Isi API key / akun di bawah (atau kosongkan jika sudah disetel di Environment Variables Vercel).</p>
+          <h2>2. Penyedia Subtitle, AI Translator &amp; Cek API</h2>
+          <p class="card-sub" id="visitorNotice">Pengunjung wajib mengisi API Key sendiri di bawah. Khusus Owner, masukkan Kode Owner agar otomatis memakai API Key server.</p>
         </div>
         <button class="btn btn-primary btn-sm" id="btnTestAll" type="button">
           Cek Semua API Sekaligus
         </button>
+      </div>
+
+      <!-- Owner Access Bar -->
+      <div class="provider-box" style="border-color: rgba(123, 92, 255, 0.4); background: rgba(123, 92, 255, 0.06);">
+        <div class="provider-top" style="margin-bottom: 8px;">
+          <div class="provider-title">
+            <span>Akses Owner (Naufal)</span>
+            <span class="env-tag" id="ownerActiveBadge">Mode Owner Aktif — API Key Server Siap Dipakai</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btnVerifyOwner" type="button">Aktifkan Mode Owner</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="ownerKey">Kode Owner (Kosongkan jika Anda pengunjung)</label>
+            <input type="password" id="ownerKey" placeholder="Masukkan kode owner atau buka lewat link bookmark owner" autocomplete="off" />
+          </div>
+        </div>
+        <div class="status-box" id="status-owner"></div>
+      </div>
+
+      <!-- SubDL -->
+      <div class="provider-box">
+        <div class="provider-top">
+          <div class="provider-title">
+            <span>SubDL API</span>
+            <span class="env-tag" id="envSubdl">Env Server Aktif</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" type="button" data-test="subdl">Cek API</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="subdlApiKey">SubDL API Key</label>
+            <input type="password" id="subdlApiKey" placeholder="Kosongkan untuk memakai key server" autocomplete="off" />
+          </div>
+        </div>
+        <div class="status-box" id="status-subdl"></div>
+      </div>
+
+      <!-- Wyzie -->
+      <div class="provider-box">
+        <div class="provider-top">
+          <div class="provider-title">
+            <span>Wyzie Subs API</span>
+            <span class="env-tag" id="envWyzie">Env Server Aktif</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" type="button" data-test="wyzie">Cek API</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="wyzieApiKey">Wyzie API Key</label>
+            <input type="password" id="wyzieApiKey" placeholder="Kosongkan untuk memakai key server" autocomplete="off" />
+          </div>
+        </div>
+        <div class="status-box" id="status-wyzie"></div>
+      </div>
+
+      <!-- SubSource -->
+      <div class="provider-box">
+        <div class="provider-top">
+          <div class="provider-title">
+            <span>SubSource API v1</span>
+            <span class="env-tag" id="envSubsource">Env Server Aktif</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" type="button" data-test="subsource">Cek API</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="subsourceApiKey">SubSource API Key</label>
+            <input type="password" id="subsourceApiKey" placeholder="Kosongkan untuk memakai key server" autocomplete="off" />
+          </div>
+        </div>
+        <div class="status-box" id="status-subsource"></div>
       </div>
 
       <!-- OpenSubtitles.com -->
@@ -457,15 +520,15 @@
         <div class="grid">
           <div>
             <label for="osApiKey">API Key</label>
-            <input type="password" id="osApiKey" placeholder="Opsional jika sudah di env / pakai v3" autocomplete="off" />
+            <input type="password" id="osApiKey" placeholder="Opsional (butuh API key OpenSubtitles.com)" autocomplete="off" />
           </div>
           <div>
             <label for="osUsername">Username (Opsional)</label>
-            <input type="text" id="osUsername" placeholder="Untuk kuota download lebih besar" autocomplete="off" />
+            <input type="text" id="osUsername" placeholder="Kosongkan jika sudah di env" autocomplete="off" />
           </div>
           <div>
             <label for="osPassword">Password (Opsional)</label>
-            <input type="password" id="osPassword" placeholder="Password akun OpenSubtitles" autocomplete="off" />
+            <input type="password" id="osPassword" placeholder="Kosongkan jika sudah di env" autocomplete="off" />
           </div>
         </div>
         <div class="status-box" id="status-opensubtitles"></div>
@@ -481,51 +544,19 @@
         </div>
         <label class="toggle-row">
           <input type="checkbox" id="useOsV3Fallback" checked />
-          <span>Aktifkan fallback OpenSubtitles v3 gratis (berguna jika tanpa API Key atau kuota habis)</span>
+          <span>Aktifkan fallback OpenSubtitles v3 gratis</span>
         </label>
         <div class="status-box" id="status-osv3"></div>
       </div>
 
-      <!-- SubDL -->
+      <!-- AI Translation Settings -->
       <div class="provider-box">
         <div class="provider-top">
           <div class="provider-title">
-            <span>SubDL API</span>
-            <span class="env-tag" id="envSubdl">Env Server Aktif</span>
+            <span>Pengaturan Terjemahan AI (Auto-Fallback)</span>
           </div>
-          <button class="btn btn-secondary btn-sm" type="button" data-test="subdl">Cek API</button>
         </div>
         <div class="grid-2">
-          <div>
-            <label for="subdlApiKey">SubDL API Key</label>
-            <input type="password" id="subdlApiKey" placeholder="Dapatkan gratis di subdl.com/panel/api" autocomplete="off" />
-          </div>
-        </div>
-        <div class="status-box" id="status-subdl"></div>
-      </div>
-
-      <!-- Gemini AI -->
-      <div class="provider-box" style="margin-bottom: 0;">
-        <div class="provider-top">
-          <div class="provider-title">
-            <span>Google Gemini AI (Fallback Terjemahan Otomatis)</span>
-            <span class="env-tag" id="envGemini">Env Server Aktif</span>
-          </div>
-          <button class="btn btn-secondary btn-sm" type="button" data-test="gemini">Cek API</button>
-        </div>
-        <div class="grid">
-          <div>
-            <label for="geminiApiKey">Gemini API Key</label>
-            <input type="password" id="geminiApiKey" placeholder="AIza..." autocomplete="off" />
-          </div>
-          <div>
-            <label for="geminiModel">Model Gemini</label>
-            <select id="geminiModel">
-              <option value="gemini-2.5-flash">gemini-2.5-flash (Cepat &amp; Akurat — Rekomendasi)</option>
-              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Super Cepat / Hemat Kuota)</option>
-              <option value="gemini-2.0-flash">gemini-2.0-flash (Stabil)</option>
-            </select>
-          </div>
           <div>
             <label for="geminiMode">Mode Terjemahan AI</label>
             <select id="geminiMode">
@@ -534,8 +565,68 @@
               <option value="off">Nonaktifkan terjemahan AI</option>
             </select>
           </div>
+          <div>
+            <label for="aiProvider">Prioritas Mesin AI</label>
+            <select id="aiProvider">
+              <option value="auto">Auto (Gemini AI → otomatis fallback Groq AI)</option>
+              <option value="groq">Utamakan Groq AI (Super Cepat)</option>
+              <option value="gemini">Utamakan Gemini AI saja</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gemini AI -->
+      <div class="provider-box">
+        <div class="provider-top">
+          <div class="provider-title">
+            <span>Google Gemini AI</span>
+            <span class="env-tag" id="envGemini">Env Server Aktif</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" type="button" data-test="gemini">Cek API</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="geminiApiKey">Gemini API Key</label>
+            <input type="password" id="geminiApiKey" placeholder="Kosongkan untuk memakai key server" autocomplete="off" />
+          </div>
+          <div>
+            <label for="geminiModel">Model Gemini</label>
+            <select id="geminiModel">
+              <option value="gemini-flash-latest">gemini-flash-latest (Rekomendasi)</option>
+              <option value="gemma-4-26b-a4b-it">gemma-4-26b-a4b-it</option>
+              <option value="gemma-4-31b-it">gemma-4-31b-it</option>
+              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            </select>
+          </div>
         </div>
         <div class="status-box" id="status-gemini"></div>
+      </div>
+
+      <!-- Groq AI -->
+      <div class="provider-box" style="margin-bottom: 0;">
+        <div class="provider-top">
+          <div class="provider-title">
+            <span>Groq AI (Fallback Cepat)</span>
+            <span class="env-tag" id="envGroq">Env Server Aktif</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" type="button" data-test="groq">Cek API</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="groqApiKey">Groq API Key (gsk_...)</label>
+            <input type="password" id="groqApiKey" placeholder="Kosongkan untuk memakai key server" autocomplete="off" />
+          </div>
+          <div>
+            <label for="groqModel">Model Groq</label>
+            <select id="groqModel">
+              <option value="openai/gpt-oss-20b">openai/gpt-oss-20b (Cepat — Rekomendasi)</option>
+              <option value="openai/gpt-oss-120b">openai/gpt-oss-120b (Akurasi Tinggi)</option>
+              <option value="qwen/qwen3.8-27b">qwen/qwen3.8-27b (Multibahasa Kuat)</option>
+            </select>
+          </div>
+        </div>
+        <div class="status-box" id="status-groq"></div>
       </div>
     </section>
 
@@ -544,7 +635,7 @@
       <div class="card-header">
         <div>
           <h2>3. Install di Stremio (Android / TV / Desktop)</h2>
-          <p class="card-sub">Konfigurasi disandikan langsung di URL manifest (stateless &amp; siap pakai di Vercel).</p>
+          <p class="card-sub">Konfigurasi disandikan di URL manifest (stateless &amp; siap pakai di Vercel).</p>
         </div>
       </div>
 
@@ -560,8 +651,8 @@
 
       <ol class="steps">
         <li><strong>Stremio Android (HP):</strong> Klik <em>Salin Manifest URL</em> → buka Stremio Android → tab <em>Addons</em> → tombol <em>+ Add addon</em> → tempel URL → <em>Install</em>.</li>
-        <li><strong>Stremio Android TV:</strong> Install lewat Stremio Android HP atau Stremio Web menggunakan akun Stremio yang sama; addon otomatis tersinkron ke TV!</li>
-        <li><strong>Saat Menonton:</strong> Buka menu Subtitle (ikon CC) → pilih bahasa utama (misal <em>Indonesian</em>) → pilih track <em>DualSub</em>. Jika memakai mode Gemini AI, tunggu ~5–12 detik pertama untuk proses terjemahan (setelah itu otomatis tersimpan di cache CDN).</li>
+        <li><strong>Stremio Android TV:</strong> Install lewat Stremio Android HP atau Stremio Web menggunakan akun Stremio yang sama; addon otomatis tersinkron ke TV.</li>
+        <li><strong>Saat Menonton:</strong> Buka menu Subtitle (ikon CC) → pilih bahasa utama (misal <em>Indonesian</em>) → pilih track <em>DulSub- Naufal</em>.</li>
       </ol>
     </section>
   </div>
@@ -579,14 +670,23 @@
       primaryColorHex: document.getElementById('primaryColorHex'),
       secondaryColor: document.getElementById('secondaryColor'),
       secondaryColorHex: document.getElementById('secondaryColorHex'),
+      subdlApiKey: document.getElementById('subdlApiKey'),
+      wyzieApiKey: document.getElementById('wyzieApiKey'),
+      subsourceApiKey: document.getElementById('subsourceApiKey'),
       osApiKey: document.getElementById('osApiKey'),
       osUsername: document.getElementById('osUsername'),
       osPassword: document.getElementById('osPassword'),
       useOsV3Fallback: document.getElementById('useOsV3Fallback'),
-      subdlApiKey: document.getElementById('subdlApiKey'),
+      geminiMode: document.getElementById('geminiMode'),
+      aiProvider: document.getElementById('aiProvider'),
       geminiApiKey: document.getElementById('geminiApiKey'),
       geminiModel: document.getElementById('geminiModel'),
-      geminiMode: document.getElementById('geminiMode'),
+      groqApiKey: document.getElementById('groqApiKey'),
+      groqModel: document.getElementById('groqModel'),
+      ownerKey: document.getElementById('ownerKey'),
+      btnVerifyOwner: document.getElementById('btnVerifyOwner'),
+      ownerActiveBadge: document.getElementById('ownerActiveBadge'),
+      visitorNotice: document.getElementById('visitorNotice'),
       previewLines: document.getElementById('previewLines'),
       manifestUrl: document.getElementById('manifestUrl'),
       btnInstallApp: document.getElementById('btnInstallApp'),
@@ -639,13 +739,19 @@
         secondaryColor: els.secondaryColorHex.value.trim() || '#FFD700',
         useOsV3Fallback: els.useOsV3Fallback.checked,
         geminiMode: els.geminiMode.value || 'fallback',
-        geminiModel: els.geminiModel.value || 'gemini-2.5-flash'
+        aiProvider: els.aiProvider.value || 'auto',
+        geminiModel: els.geminiModel.value || 'gemini-flash-latest',
+        groqModel: els.groqModel.value || 'openai/gpt-oss-20b'
       };
+      if (els.subdlApiKey.value.trim()) cfg.subdlApiKey = els.subdlApiKey.value.trim();
+      if (els.wyzieApiKey.value.trim()) cfg.wyzieApiKey = els.wyzieApiKey.value.trim();
+      if (els.subsourceApiKey.value.trim()) cfg.subsourceApiKey = els.subsourceApiKey.value.trim();
       if (els.osApiKey.value.trim()) cfg.osApiKey = els.osApiKey.value.trim();
       if (els.osUsername.value.trim()) cfg.osUsername = els.osUsername.value.trim();
       if (els.osPassword.value.trim()) cfg.osPassword = els.osPassword.value.trim();
-      if (els.subdlApiKey.value.trim()) cfg.subdlApiKey = els.subdlApiKey.value.trim();
       if (els.geminiApiKey.value.trim()) cfg.geminiApiKey = els.geminiApiKey.value.trim();
+      if (els.groqApiKey.value.trim()) cfg.groqApiKey = els.groqApiKey.value.trim();
+      if (els.ownerKey.value.trim()) cfg.ownerKey = els.ownerKey.value.trim();
       return cfg;
     }
 
@@ -689,12 +795,17 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             targets,
+            ownerKey: els.ownerKey.value.trim(),
+            subdlApiKey: els.subdlApiKey.value.trim(),
+            wyzieApiKey: els.wyzieApiKey.value.trim(),
+            subsourceApiKey: els.subsourceApiKey.value.trim(),
             osApiKey: els.osApiKey.value.trim(),
             osUsername: els.osUsername.value.trim(),
             osPassword: els.osPassword.value.trim(),
-            subdlApiKey: els.subdlApiKey.value.trim(),
             geminiApiKey: els.geminiApiKey.value.trim(),
-            geminiModel: els.geminiModel.value
+            geminiModel: els.geminiModel.value,
+            groqApiKey: els.groqApiKey.value.trim(),
+            groqModel: els.groqModel.value
           })
         });
         const data = await res.json();
@@ -728,23 +839,62 @@
             els.secondaryColorHex.value = parsed.secondaryColor;
           }
           if (typeof parsed.useOsV3Fallback === 'boolean') els.useOsV3Fallback.checked = parsed.useOsV3Fallback;
+          if (parsed.subdlApiKey) els.subdlApiKey.value = parsed.subdlApiKey;
+          if (parsed.wyzieApiKey) els.wyzieApiKey.value = parsed.wyzieApiKey;
+          if (parsed.subsourceApiKey) els.subsourceApiKey.value = parsed.subsourceApiKey;
           if (parsed.osApiKey) els.osApiKey.value = parsed.osApiKey;
           if (parsed.osUsername) els.osUsername.value = parsed.osUsername;
           if (parsed.osPassword) els.osPassword.value = parsed.osPassword;
-          if (parsed.subdlApiKey) els.subdlApiKey.value = parsed.subdlApiKey;
           if (parsed.geminiApiKey) els.geminiApiKey.value = parsed.geminiApiKey;
           if (parsed.geminiModel) els.geminiModel.value = parsed.geminiModel;
+          if (parsed.groqApiKey) els.groqApiKey.value = parsed.groqApiKey;
+          if (parsed.groqModel) els.groqModel.value = parsed.groqModel;
           if (parsed.geminiMode) els.geminiMode.value = parsed.geminiMode;
+          if (parsed.aiProvider) els.aiProvider.value = parsed.aiProvider;
+          if (parsed.ownerKey) els.ownerKey.value = parsed.ownerKey;
         } catch {
           // Ignore invalid URL config
         }
       }
+      const qp = new URLSearchParams(window.location.search).get('owner');
+      if (qp && !els.ownerKey.value) {
+        els.ownerKey.value = qp;
+      }
+    }
+
+    async function refreshDefaults(showFeedback = false) {
+      const ownerVal = els.ownerKey.value.trim();
+      const qs = ownerVal ? `?owner=${encodeURIComponent(ownerVal)}` : '';
+      const res = await fetch('/api/defaults' + qs);
+      const data = await res.json();
+
+      const setTag = (id, on) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = on ? 'inline-block' : 'none';
+      };
+      setTag('envSubdl', data.envConfigured?.subdl);
+      setTag('envWyzie', data.envConfigured?.wyzie);
+      setTag('envSubsource', data.envConfigured?.subsource);
+      setTag('envOs', data.envConfigured?.opensubtitles);
+      setTag('envGemini', data.envConfigured?.gemini);
+      setTag('envGroq', data.envConfigured?.groq);
+
+      if (data.isOwner) {
+        els.ownerActiveBadge.style.display = 'inline-block';
+        els.visitorNotice.innerHTML = '<strong>Mode Owner aktif:</strong> Semua API Key server otomatis dipakai — kamu tidak perlu input ulang API key.';
+        if (showFeedback) setStatus('owner', 'ok', 'Kode Owner terverifikasi! Semua API Key server aktif.');
+      } else {
+        els.ownerActiveBadge.style.display = 'none';
+        els.visitorNotice.innerHTML = '<strong>Mode Pengunjung:</strong> Masukkan API Key milik Anda sendiri di bawah (API Key server terkunci khusus Owner).';
+        if (showFeedback && ownerVal) setStatus('owner', 'err', 'Kode Owner salah — mode pengunjung tetap aktif.');
+      }
+      return data;
     }
 
     async function init() {
+      loadExistingConfigFromUrl();
       try {
-        const res = await fetch('/api/defaults');
-        const data = await res.json();
+        const data = await refreshDefaults(Boolean(els.ownerKey.value.trim()));
         const langs = data.languages || [
           { code: 'id', name: 'Indonesian', nativeName: 'Bahasa Indonesia' },
           { code: 'en', name: 'English', nativeName: 'English' }
@@ -757,10 +907,7 @@
         }
         els.primaryLang.value = 'id';
         els.secondaryLang.value = 'en';
-
-        if (data.envConfigured?.opensubtitles) document.getElementById('envOs').style.display = 'inline-block';
-        if (data.envConfigured?.subdl) document.getElementById('envSubdl').style.display = 'inline-block';
-        if (data.envConfigured?.gemini) document.getElementById('envGemini').style.display = 'inline-block';
+        loadExistingConfigFromUrl();
       } catch {
         els.primaryLang.add(new Option('Indonesian (Bahasa Indonesia)', 'id'));
         els.secondaryLang.add(new Option('English (English)', 'en'));
@@ -768,10 +915,13 @@
         els.secondaryLang.value = 'en';
       }
 
-      loadExistingConfigFromUrl();
+      els.btnVerifyOwner.addEventListener('click', async () => {
+        await refreshDefaults(true);
+        updatePreviewAndLinks();
+      });
+
       updatePreviewAndLinks();
 
-      // Sync color pickers
       els.primaryColor.addEventListener('input', () => {
         els.primaryColorHex.value = els.primaryColor.value.toUpperCase();
         updatePreviewAndLinks();
@@ -803,7 +953,7 @@
       });
 
       els.btnTestAll.addEventListener('click', () => {
-        runApiTest(['opensubtitles', 'osv3', 'subdl', 'gemini']);
+        runApiTest(['subdl', 'wyzie', 'subsource', 'opensubtitles', 'osv3', 'gemini', 'groq']);
       });
 
       els.btnCopyUrl.addEventListener('click', async () => {
