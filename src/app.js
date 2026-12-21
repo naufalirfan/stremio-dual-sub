@@ -35,14 +35,15 @@ function getBaseUrl(req) {
   return `${proto}://${host}`;
 }
 
-function buildManifest(config) {
+function buildManifest(config, baseUrl) {
   const pLang = getLanguage(config.primaryLang);
   const sLang = getLanguage(config.secondaryLang);
 
   return {
     id: 'org.naufal.stremio.dualsub',
-    version: '1.1.1',
+    version: '1.1.2',
     name: 'DualSub-Naufal',
+    logo: `${baseUrl}/logo.png`,
     description:
       `Dual Subtitle (${pLang.name} + ${sLang.name}) untuk Stremio Android, TV, Desktop & Web. ` +
       `Menggabungkan SubDL, Wyzie, SubSource & OpenSubtitles, dengan terjemahan otomatis Gemini AI / Groq AI jika subtitle utama belum tersedia.`,
@@ -320,16 +321,21 @@ export function createApp() {
     res.json({ ok: true, service: 'dulsub-naufal', timestamp: new Date().toISOString() });
   });
 
+  app.get('/logo.png', (req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=604800');
+    res.sendFile(path.join(PUBLIC_DIR, 'logo.png'));
+  });
+
   app.get('/manifest.json', (req, res) => {
     const config = decodeConfig('default');
     res.setHeader('Cache-Control', 'public, max-age=300');
-    res.json(buildManifest(config));
+    res.json(buildManifest(config, getBaseUrl(req)));
   });
 
   app.get('/:config/manifest.json', (req, res) => {
     const config = decodeConfig(req.params.config);
     res.setHeader('Cache-Control', 'public, max-age=300');
-    res.json(buildManifest(config));
+    res.json(buildManifest(config, getBaseUrl(req)));
   });
 
   app.get('/subtitles/:type/:id.json', handleSubtitlesRequest);
