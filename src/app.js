@@ -41,7 +41,7 @@ function buildManifest(config, baseUrl) {
 
   return {
     id: 'org.naufal.stremio.dualsub',
-    version: '1.2.1',
+    version: '1.2.2',
     name: 'DualSub-Naufal',
     logo: `${baseUrl}/logo.png`,
     description:
@@ -93,13 +93,14 @@ async function handleSubtitlesRequest(req, res) {
     const dualLangLabel = `${pLang.name}+${sLang.name}`;
 
     const pushInAllBuckets = (baseId, url) => {
+      // Unique query per bucket prevents Stremio from deduplicating identical subtitle URLs across language groups
       // 1. Dedicated dual category (e.g. "Indonesian+English")
-      subtitles.push({ id: `${baseId}-dual`, lang: dualLangLabel, url });
+      subtitles.push({ id: `${baseId}-dual`, lang: dualLangLabel, url: `${url}?b=dual` });
       // 2. Primary language bucket (e.g. "ind" -> Indonesian)
-      subtitles.push({ id: `${baseId}-${pLang.code2}`, lang: pLang.code3, url });
+      subtitles.push({ id: `${baseId}-${pLang.code2}`, lang: pLang.code3, url: `${url}?b=${pLang.code3}` });
       // 3. Secondary language bucket (e.g. "eng" -> English)
       if (sLang.code3 !== pLang.code3) {
-        subtitles.push({ id: `${baseId}-${sLang.code2}`, lang: sLang.code3, url });
+        subtitles.push({ id: `${baseId}-${sLang.code2}`, lang: sLang.code3, url: `${url}?b=${sLang.code3}` });
       }
     };
 
